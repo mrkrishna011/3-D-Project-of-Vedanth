@@ -11,4 +11,4 @@ const server=http.createServer(async(req,res)=>{
   res.writeHead(200,{'Content-Type':type[key.split('.').pop()],'X-Content-Type-Options':'nosniff','Cache-Control':'no-cache'});res.end(data)
  }catch(err){res.writeHead(err.code==='ENOENT'?404:500);res.end()}
 })
-server.listen(Number(process.env.PORT)||4187,'127.0.0.1',()=>console.log('Vedanth • http://127.0.0.1:'+server.address().port))
+server.listen(Number(process.env.PORT)||4690,'127.0.0.1',()=>console.log('Vedanth • http://127.0.0.1:'+server.address().port))

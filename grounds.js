@@ -1,4 +1,4 @@
-// Dimensions in metres. Positive Z points from the academic block to the gate.
+﻿// Dimensions in metres. Positive Z points from the academic block to the gate.
 window.buildGrounds=function(scene){
  const T=THREE, PI=Math.PI, world=new T.Group(), gold='#dda849', navy='#142642',stone='#f9e4bd',white='#fff8e8'
  scene.add(world)
@@ -50,7 +50,7 @@ window.buildGrounds=function(scene){
   c.fillStyle='#7e963f';c.fillRect(0,0,w,h)
   for(let i=0;i<24000;i++){c.fillStyle=['#aaba51','#435c26','#75872c','#607c28'][i%4];c.fillRect(rnd()*w,rnd()*h,1,2+rnd()*5)}
  }))
- ground(0,-15,260,230,-.08,grass);ground(0,-22,8,46);ground(0,8.5,112,16.99)
+ ground(0,-15,260,230,-.08,grass);ground(0,-22,8,46);ground(0,16,112,31.99)
  ground(0,-41,74,10,.005);ground(0,-21,102,5,.003)
  const ao=new T.MeshBasicMaterial({map:canvas(128,128,c=>{
   let g=c.createRadialGradient(64,64,5,64,64,64);g.addColorStop(0,'rgba(26,18,16,.75)');g.addColorStop(.58,'rgba(19,16,6,.32)');g.addColorStop(1,'rgba(10,9,6,0)');c.fillStyle=g;c.fillRect(0,0,128,128)
@@ -79,12 +79,28 @@ window.buildGrounds=function(scene){
  const recess=new T.MeshBasicMaterial({map:canvas(128,128,c=>{
   const g=c.createLinearGradient(0,0,128,0);g.addColorStop(0,'rgba(63,47,25,.34)');g.addColorStop(.29,'rgba(63,47,25,.05)');g.addColorStop(.88,'rgba(63,47,25,0)');g.addColorStop(1,'rgba(63,47,25,.19)');c.fillStyle=g;c.fillRect(0,0,128,128)
  }),transparent:true,depthWrite:false})
- for(let j=0;j<12;j++)put(plane,recess,(j-5.5)*4.88,11.5,-43.99,4.4,14.55,1)
- box(stone,0,11.5,-54,59,15,20);box('#c1ad90',0,2,-56,59,4,16)
- box(white,0,4,-53,60,.44,21.5);box(stone,0,4.32,-53,60,.22,21.4)
- box(white,0,19,-54,59.7,.38,20.8);box('#657990',0,19.33,-54,59.6,.32,20.65)
- box('#8294a4',0,19.88,-44.1,59,.06,.06)
- for(let x=-29.5;x<=29.5;x+=.24)box('#8294a4',x,19.6,-44.1,.024,.58,.024)
+ for(let j=0;j<12;j++)put(plane,recess,(j-5.5)*4.88,14.56,-43.99,4.4,20.1,1)
+ // Exterior skin leaves a continuous entrance into the ground-floor concourse.
+ // The outer faces point outside. Looking through the glass from the hallway
+ // reveals the real grounds, while the street sees the reflective façade.
+ put(plane,stone,0,14.56,-44,59,20.1,1)
+ const pane=std(null,0x7ebace,{roughness:.1,transparent:true,opacity:.19,depthWrite:false})
+ ground(0,-47,114,3,.008)
+ for(let side of [-1,1]){
+  put(plane,stone,side*43,12.25,-47.3,26.4,24.5,1)
+  box(white,side*43,24.56,-47.3,26.6,.2,.48)
+  for(let r=0;r<5;r++)for(let i=0;i<6;i++){
+   const x=side*(32+4.26*i)
+   put(plane,glass,x,2.34+r*5,-47,3.1,2.61,1);box(white,x,2.34+r*5,-46.86,.07,2.61,.05)
+   box(white,x,4.85+r*5,-46.89,4.3,.27,.38)
+   box(white,x-2.1,2.5+r*5,-46.92,.49,5,.55)
+  }
+ }
+ box(white,0,4.35,-47.68,58.8,1.03,.35)
+ box(white,0,4,-44.9,60,.44,5.3);box(stone,0,4.32,-44.9,60,.22,5.2)
+ box(white,0,24.56,-45.5,59.7,.38,3.8);box('#657990',0,24.89,-45.5,59.6,.32,3.65)
+ box('#8294a4',0,25.44,-44.1,59,.06,.06)
+ for(let x=-29.5;x<=29.5;x+=.24)box('#8294a4',x,25.16,-44.1,.024,.58,.024)
  const upLight=new T.MeshBasicMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,map:canvas(64,192,(c,w,h)=>{
   const grad=c.createLinearGradient(0,0,0,h);grad.addColorStop(0,'rgba(255,174,71,0)');grad.addColorStop(.74,'rgba(255,174,71,.35)');grad.addColorStop(1,'#ffe5ac')
   c.fillStyle=grad;c.beginPath();c.moveTo(-48,0);c.lineTo(w+48,0);c.lineTo(43,h);c.lineTo(21,h);c.fill()
@@ -96,8 +112,8 @@ window.buildGrounds=function(scene){
  sign('RECEPTION',0,3.77,-41.957,5.84,.46,navy,'#ffda83',119)
  for(let j=0;j<13;j++){
   let x=(j-6)*4.88
-  box(white,x,11.5,-43.54,.74,14.69,1.22)
-  for(let y of [4.65,18.58])box(white,x,y,-43.54,.91,.26,1.33)
+  box(white,x,14.56,-43.54,.74,20.21,1.22)
+  for(let y of [4.65,24.16])box(white,x,y,-43.54,.91,.26,1.33)
   for(let column of j===6?[-2.55,2.55]:[x]){
    for(let y of [.32,3.72])box(white,column,y,-42.95,1.04,.52,1.05)
    box(white,column,2,-42.95,.8,4,.8);shadow(column,-42.95,3,2)
@@ -106,39 +122,32 @@ window.buildGrounds=function(scene){
   }
   if(j===12)break
   for(let f=0;f<4;f++){
-   let y=6.42+f*3.65
+   let y=7.24+f*5
    for(let k of [1.4,3.48]){
-    box('#414650',x+k,y,-43.97,1.77,1.95,.13)
-    box(rnd()>.33?glass:glass2,x+k,y,-43.89,1.67,1.79,.05)
-    for(let dx of [-.29,.29])box('#465365',x+k+dx,y,-43.85,.044,1.86,.045)
+    put(plane,'#414650',x+k,y,-43.97,1.77,2.48,1)
+    put(plane,rnd()>.33?glass:glass2,x+k,y,-43.89,1.67,2.35,1)
+    for(let dx of [-.29,.29])box('#465365',x+k+dx,y,-43.85,.044,2.4,.045)
    }
-   box(white,x+2.44,y-1.49,-43.69,4.4,.54,.78)
+   box(white,x+2.44,y-2.28,-43.69,4.4,.77,.78)
   }
   for(let k=0;k<4;k++){
    const xx=x+k*1.22+.61
    if(Math.abs(xx)<1.3)continue
-   box(glass,xx,1.9,-47.93,1.17,3.8,.12);box('#67767d',xx+.608,1.9,-47.9,.054,3.8,.14)
+   box(pane,xx,1.9,-47.93,1.17,3.8,.12);box('#67767d',xx+.608,1.9,-47.9,.054,3.8,.14)
   }
  }
  for(let s of [-1,1]){
-  for(let y=6.42;y<19;y+=3.65)for(let z of [-47,-54,-61])box(glass,29.52*s,y,z,.16,1.88,2.3)
+  for(let y=7.24;y<24;y+=5)for(let z of [-45.7])box(glass,29.52*s,y,z,.16,1.88,2.3)
   const door=new T.Group();world.add(door);doors.push(door)
-  box(glass,0,1.9,0,1.22,3.8,.12,0,0,0,door);box(brass,-s*.49,1.35,.15,.07,.78,.07,0,0,0,door)
+  box(pane,0,1.9,0,1.22,3.8,.07,0,0,0,door)
+  for(let edge of [-.59,.59])box(navy,edge,1.9,0,.045,3.8,.093,0,0,0,door)
+  box(brass,0,1.23,0,1.22,.048,.09,0,0,0,door);box(brass,-s*.49,1.35,.15,.07,.78,.07,0,0,0,door)
  }
- box('#425575',0,20.48,-44.7,24,2.52,1.6)
- box(stone,0,20.56,-43.85,23.8,2.01,.2)
- sign('VEDANTH IIT & NEET ACADEMY',0,20.6,-43.73,23.7,1.96,'#fff1d5','#101e3d',133)
- box('#899aaf',0,21.68,-44.7,24.4,.21,2.1)
- box('#bcc1c0',0,21,-50,11,3.6,7);box('#516783',0,22.82,-50,11.65,.37,7.65)
- // Residential wings and detached facilities
- for(let [x,z,w,d,h,label] of [[-46,-47,16,24,9,'SEMINAR HALL'],[46,-46,16,22,9,'DINING HALL'],[48,-13,19,22,13,'RESIDENCE']]){
-  obstacles.push([x,z,w,d]);box(stone,x,h/2,z,w,h,d);box(white,x,h,z,w+.5,.4,d+.5)
-  sign(label,x,h-1,z+d/2+.02,w*.8,1.3,navy,'#ffdb84',140)
-  for(let y=2;y<h-1;y+=3.6){
-   for(let a=-6;a<=6;a+=3)box(glass,x+a,y,z+d/2,2,1.85,.2)
-   for(let dz=-8;dz<=8;dz+=3.6)box(glass,x-Math.sign(x)*w/2,y,z+dz,.15,1.85,2.6)
-  }
- }
+ box('#425575',0,26.04,-44.7,24,2.52,1.6)
+ box(stone,0,26.12,-43.85,23.8,2.01,.2)
+ sign('VEDANTH IIT & NEET ACADEMY',0,26.16,-43.73,23.7,1.96,'#fff1d5','#101e3d',133)
+ box('#899aaf',0,27.24,-44.7,24.4,.21,2.1)
+ box('#bcc1c0',0,26.61,-50,11,3.6,7);box('#516783',0,28.38,-50,11.65,.37,7.65)
  // Gatehouse, stone piers and sliding ironwork
  box(stone,14,1.7,-3.5,5,3.4,4);box(navy,14,3.5,-3.5,5.5,.3,4.5);box(glass,14,2,-1.45,4.7,1.9,.2)
  for(let s of [-1,1]){
@@ -197,7 +206,7 @@ window.buildGrounds=function(scene){
    shadow(x,z,2,4)
   }
  }
- sign('←  LIBRARY      •      RECEPTION  ↑      •      DINING  →',-5.9,1.93,-15,3.36,.51,navy,'#ffdf91',70)
+ sign('←  PLAYGROUND      •      RECEPTION  ↑',-5.9,1.93,-15,3.36,.51,navy,'#ffdf91',70)
  box(navy,-5.9,1.93,-15.06,3.42,.55,.1);box(navy,-5.9,1,-15.08,.1,2,.11)
  // Foliage cards are distributed around branch tips, with denser cores in shade.
  const foliage=[]
@@ -238,8 +247,8 @@ window.buildGrounds=function(scene){
  }
  for(let s of [-1,1]){
   for(let [x,z,h] of [[10.4,1,12],[13,-7,13],[10.3,-8,9.8],[13,-15,10],[16,-26,8],[19,-33,7],[25,-33,9],[23,3,11],[17,0,13]])tree(x*s,z,h)
-  for(let i=0;i<17;i++)tree(s*(32+rnd()*33),10-i*5,7+rnd()*8,false)
-  for(let i=0;i<27;i++)tree(s*(4.8+i*1.1),-72,10+rnd()*9,false)
+  for(let i=0;i<10;i++)tree(s*(32+rnd()*33),10-i*5,7+rnd()*8,false)
+  for(let i=0;i<27;i++)tree(s*(4.8+i*1.1),-84,10+rnd()*9,false)
   for(let i=0;i<26;i++){
    if(i<12||i>15)bush(s*(5.44+Math.sin(i)*.2),-2-i*1.28,.47+rnd()*.38,i)
    bush(s*(3.9+i*1.15),-38,.45+rnd()*.43,i)
@@ -278,6 +287,7 @@ window.buildGrounds=function(scene){
   const foot=new T.Mesh(plane,ao);foot.scale.set(1.15,.91,1);foot.rotation.x=-PI/2;foot.position.y=.016;p.add(foot)
   people.push({p,limbs})
  }
+ for(let i=0;i<=32;i++)tree(-67+4.2*i,35+rnd()*5,6+rnd()*7,false)
  flush()
  // Subtle breeze on leaf clusters, keeping each branch rooted.
  const wind={value:0}
@@ -318,7 +328,7 @@ window.buildGrounds=function(scene){
   sky.material.uniforms.night.value=n;sky.material.uniforms.evening.value=e
   hemi.intensity=indoor?2.1:1.61-n*1.48;sun.intensity=indoor?1.9:(stage===2?2.74:2.54)-n*2.13
   sun.color.set(indoor?'#fff2df':stage===2?'#ffa451':stage>2?'#a2caff':'#ffefd4')
-  sun.target.position.set(0,0,-26);sun.position.set([58,20,-54,-40,-40][stage],[44,76,22,28,46][stage],6)
+  sun.target.position.set(0,0,22);sun.position.set([58,20,-54,-40,-40][stage],[44,76,22,28,46][stage],54)
   scene.fog.color.set(stage>=3?'#203554':stage===2?'#ffd599':'#ffedd5')
   for(let m of [glass,glass2]){m.emissive.set('#ffc05c');m.emissiveIntensity=n*(m===glass?.56:.09)}
   glow.emissiveIntensity=.5+n*1.5;upLight.opacity=n*.85;halo.opacity=n*.9
@@ -339,3 +349,4 @@ window.buildGrounds=function(scene){
  }
  return {world,obstacles,update,lighting,people,gates,sky}
 }
+

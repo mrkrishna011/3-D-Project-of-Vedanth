@@ -13,10 +13,12 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="info.css">
 <link rel="stylesheet" href="demos.css">
+<link rel="stylesheet" href="plan.css">
+<link rel="stylesheet" href="explore.css">
 </head>
 <body>
 <main id="app">
- <canvas id="scene" aria-label="Interactive 3D campus. Scroll or use the arrow keys to move. Drag to look around."></canvas>
+ <canvas id="scene" aria-label="Interactive 3D campus. Walk with WASD or the joystick. Drag horizontally or vertically to look around."></canvas>
  <div id="shade"></div>
  <header class="bar">
   <button data-action="gate" class="brand" aria-label="Vedanth home"><img id="crest" src="assets/crest.png" alt=""><span>VEDANTH<small>IIT &amp; NEET ACADEMY</small></span></button>
@@ -24,24 +26,30 @@
   <div class="actions"><button class="pill gold" data-page="apply">Apply Now <i data-icon="external"></i></button><button class="circle" data-action="menu" aria-label="Open menu"><i data-icon="menu"></i></button></div>
  </header>
  <section id="hero">
-  <div class="overline"><b></b>Virtual Campus Tour<b></b></div>
+  <div class="overline"><b></b>360° Campus Walk<b></b></div>
   <h1>A Day at <em>Vedanth</em></h1>
   <p>Walk in today. Discover your tomorrow.</p>
   <div class="ctas"><button data-action="next" class="pill gold">Enter Campus <i data-icon="right"></i></button><button class="pill clear" data-page="programmes">Explore Programmes</button></div>
  </section>
- <div id="tourbar" hidden></div>
- <section id="chapter" hidden aria-live="polite"></section>
+ <div id="walker" hidden>
+  <div id="location"><span id="floor"></span><span id="where"></span></div>
+  <div id="track" hidden></div>
+  <div id="notice" role="status"></div>
+  <div id="reticle"></div>
+  <div id="help"></div>
+  <div id="carpanel" hidden></div>
+ </div>
  <footer class="hud">
   <button id="time" data-action="clock" title="Explore the daily timetable"></button>
   <button id="scroll" data-action="next"><i data-icon="mouse"></i><span>Scroll to begin your journey</span></button>
-  <div class="tools"><button data-action="map" class="pill clear" aria-label="Campus Map"><i data-icon="map"></i><span>Campus Map</span></button>
+  <div class="tools"><button data-action="map" class="pill clear" aria-label="Campus directory"><i data-icon="map"></i><span>Directory</span></button>
    <button data-action="sound" id="sound" class="circle" aria-label="Enable sound"><i data-icon="mute"></i></button>
    <button data-action="settings" class="circle" aria-label="Tour settings and accessibility"><i data-icon="settings"></i></button>
   </div>
  </footer>
  <div id="note">Conceptual 3D campus visualisation based on supplied references. Actual layout and appearance may vary.</div>
  <div id="nearby" aria-live="polite"></div>
- <div id="stick" hidden><div></div></div>
+ <div id="stick" hidden aria-label="Drag joystick to walk"><b>⌃</b><b>⌃</b><b>⌃</b><b>⌃</b><div></div></div>
  <div id="fade"></div>
  <div id="loader">
   <img src="assets/crest.png" alt="Vedanth IIT & NEET Academy">
@@ -53,6 +61,6 @@
 </main>
 <dialog id="panel" aria-labelledby="dialogTitle"><div class="dialogTop"><button id="back" aria-label="Back" hidden><i data-icon="left"></i></button><h2 id="dialogTitle"></h2><button data-action="close" aria-label="Close"><i data-icon="close"></i></button></div><div id="inside"></div></dialog>
 <script src="assets/crest.js"></script><script src="config.js"></script><script src="info.js"></script><script src="demos.js"></script>
-<script src="vendor/three.js"></script><script src="grounds.js"></script><script src="rooms.js"></script><script src="tour.js"></script>
+<script src="vendor/three.js"></script><script src="grounds.js"></script><script src="rooms.js"></script><script src="core.js"></script><script src="hall.js"></script><script src="walk.js"></script><script src="routes.js"></script><script src="plan.js"></script><script src="tour.js"></script>
 </body></html>
 

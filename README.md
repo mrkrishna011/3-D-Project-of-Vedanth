@@ -1,4 +1,4 @@
-# A Day at Vedanth
+# Vedanth 360 | Walkable campus
 
 Open **index.html** in Chrome or Edge for the local campus tour. Keep the files together. The admissions endpoint needs a running server.
 
@@ -10,26 +10,37 @@ With Node.js 20 or later, open a terminal in this folder and run
 node server.js
 ```
 
-Visit [http://127.0.0.1:4187/](http://127.0.0.1:4187/). The server only listens on this computer. Set PORT to change the port. Stop it with Ctrl+C. There are no package installation or build steps.
+Visit [http://127.0.0.1:4690/](http://127.0.0.1:4690/). The server only listens on this computer. Set PORT to change the port. Stop it with Ctrl+C. There are no package installation or build steps.
 
 The local form writes test requests to a sibling directory named .vedanth-enquiries by default. Use fictional data only. See [API.md](API.md) for destination settings and the production integration.
 
-## Tour controls
+## Explore
 
-* Select **Enter Campus**, scroll or swipe up. Reverse with a downward swipe or backward scroll. Wait for a camera move to finish before advancing.
-* Drag the view to look around. Use **Free walk** and WASD, arrows or the touch joystick for local movement. Select **Guided tour** to reset your view.
-* **Viewpoints** takes you to desks, equipment, the stage or a teacher's position. Select a highlighted object or the gold action to explore it.
-* **M** opens the campus map. Rotate it by dragging and use the zoom buttons. Select a pin, then its visit button. All destinations also have text links.
-* **E** interacts, **Enter** advances, **Space** pauses and **Esc** closes a panel. The clock opens the daily schedule. Drag its hands or select a time in the list.
-* Settings include student and parent emphasis, separate boys’ and girls’ campus preferences, graphics quality and reduced motion. The menu offers **Resume** after leaving the gate. Finishing the tour unlocks manual lighting controls on that browser.
-* Choose **Academy guide** in the menu or open [the lightweight guide](index.html#home). Other shareable fragment links include [MPC](index.html#mpc), [BiPC](index.html#bipc), [Campus life](index.html#life), [Apply](index.html#apply) and [Campus visit](index.html#visit).
+1. **Enter Campus** walks through the gate and entrance to the reception desk. Use **Stop** or take over with the joystick. The first arrival is guided so you can see where the routes start.
+2. **Look all around** by dragging. The left and right arrow keys turn. **360°** starts a gentle continuous turn until you stop it. Use the on-screen joystick or WASD to walk and strafe. Hold Shift for a faster walk. Scrolling moves along the direction you face. Tap a nearby open floor for a short walk.
+3. **Read the overhead sign**. Turn left for the seminar hall and hostel, right for dining and admissions. The sign also starts walking routes. Choose Academics for the stairs or lift. The reception desk opens the academy guide.
+4. **Take the stairs** on the left, turn across the landing, then continue up the return flight. To descend, enter the right-hand flight from the upper floor. Or **walk into the lift** and tap a physical panel label, press 0–4 or open the Floors list. Walk out when the doors open.
+5. **Explore the halls**. Doors open as you approach. There are six furnished destinations per level. Walk around the furniture and drag to see behind you. Try classroom boards, AC displays, lamps, wardrobe panels, bedding and basin taps. E operates the object at the centre. Interactive teaching and sports activities open in separate panels.
+6. **Directory** or M opens floor plans. Choose a destination and select **Guide me**. When crossing storeys, choose the stairs or lift. These routes move through the building. Take over at any point, except while the lift is moving.
+7. **Settings** includes daylight, graphics quality, reduced motion, student or parent emphasis and campus preferences. The clock or menu opens the schedule. The programme and admissions pages are also available in the menu. Choose **Academy guide** for a lightweight alternative.
+
+| Floor | Destinations |
+| --- | --- |
+| G | Reception, washrooms, west wing hostel, conceptual seminar hall, admissions, dining and counselling |
+| 1 | MPC and BiPC rooms for Classes 11 and 12, faculty room and washrooms |
+| 2 | Physics, chemistry, biology and computer labs, practical study and washrooms |
+| 3 | Examination hall, library, reading room, study hall, mentoring and washrooms |
+| 4 | Four illustrative residential rooms, quiet study, washrooms and showers |
 
 ## Source
 
 | File | Responsibility |
 | --- | --- |
 | index.html and style.css | Interface, local typefaces, small-screen and reduced-motion styles |
-| tour.js | Tour progression, input, map, clock, sound, camera and panel lifecycle |
+| tour.js, explore.css | Input, walking guide, clock, sound, camera, overlay and panels |
+| walk.js, routes.js | Floor inventory, movement, collision checks, room cache, automatic doors and routing |
+| core.js, hall.js | Reception, signs, corridors, stair flights, landings, lift shaft and car |
+| plan.js, plan.css | Interactive walking directory and floor maps |
 | grounds.js | Procedural building, gate, vegetation, grounds, sky and lighting |
 | rooms.js | Furnished interiors, materials, geometry, doors, collision footprints and object targets |
 | demos.js and demos.css | Educational and sports interactions |
@@ -48,4 +59,4 @@ See [REFERENCES.md](REFERENCES.md) and [TESTING.md](TESTING.md) for scope and li
 
 ## Portable copy
 
-Run `node offline.cjs` from this folder to regenerate the self-contained **A Day at Vedanth.html** in the parent directory. It embeds the tour, guide, fonts, photographs, emblem, libraries and licence notices. It opens from disk and keeps form submission disabled on file URLs. Use the server version for backend integration.
+Run `node offline.cjs` from this folder to regenerate the self-contained **Vedanth 360.html** in the parent directory. It embeds the tour, guide, fonts, photographs, emblem, libraries and licence notices. It opens from disk and keeps form submission disabled on file URLs. Use the server version for backend integration.

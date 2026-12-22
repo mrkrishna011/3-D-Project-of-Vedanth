@@ -19,4 +19,4 @@ const html=read('index.html')
   return '<script>'+js.replace(/<\/script/gi,'<\\/script')+'\n</script>'
  })
 const licences=['LICENSE','inter-license.txt','poppins-license.txt','playfair-display-license.txt'].map(file=>read('vendor/'+file)).join('\n')
-fs.writeFileSync(path.join(__dirname,'..','A Day at Vedanth.html'),html+'\n<!--\n'+licences+'\n-->')
+fs.writeFileSync(path.join(__dirname,'..','Vedanth 360.html'),html+'\n<!--\n'+licences+'\n-->')

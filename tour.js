@@ -1,4 +1,4 @@
-(()=>{
+﻿(()=>{
 'use strict'
 const $=id=>document.getElementById(id), app=$('app'),canvas=$('scene'),panel=$('panel'),inside=$('inside'),loader=$('loader'), T=window.THREE
 const paths={
@@ -11,275 +11,18 @@ const paths={
 function icons(){document.querySelectorAll('i[data-icon]:empty').forEach(i=>i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[i.dataset.icon]+'"/></svg>')}
 icons()
 const pages={home:'Academy guide',about:'About Vedanth',programmes:'Programmes',mpc:'MPC with IIT-JEE',bipc:'BiPC with NEET',life:'Campus life',admissions:'Admissions',apply:'Apply now',visit:'Book a campus visit',career:'Career guidance',blog:'Blog',contact:'Contact us',faq:'Frequently asked questions',reception:'Reception',library:'Reading room',mentoring:'Mentor notebook',seminar:'Podium presentation',hostel:'Residential life',dining:'Dining hall'}
-const places={
- gate:['Main Gate','7:00 AM',0],walk:['Campus Walkway','7:15 AM',0,'Two years. One focused journey.','Campus life','life'],
- garden:['Academic Block','7:20 AM',0,'A campus built for focus.','About Vedanth','about'],
- reception:['Reception','7:25 AM',0,'Welcome to Vedanth','Reception desk','reception'],
- corridor:['Academic Corridor','7:30 AM',0,'Choose a classroom','MPC • IIT-JEE','mpc'],
- mpc:['MPC Classroom','7:30 AM',0,'MPC with IIT-JEE','Explore the board','demo'],
- bipc:['BiPC Classroom','7:30 AM',0,'BiPC with NEET','Explore the board','demo'],
- labs:['Science & Computer Labs','10:30 AM',1,'Learning goes beyond the textbook.','Try a lab','demo'],
- library:['Library','12:15 PM',1,'Every question deserves an answer.','Browse books','library'],
- dining:['Dining Hall','1:00 PM',1,'Comfort beyond the classroom.','Dining at Vedanth','dining'],
- mentoring:['Mentoring Centre','2:00 PM',1,'Time to work through questions.','Open notebook','mentoring'],
- seminar:['Conceptual Seminar Hall','4:30 PM',1,'Where perfection meets excellence.','Use the podium','seminar'],
- hostel:['Illustrative Residential Interior','5:15 PM',2,'A place to study and rest.','Residential life','hostel'],
- sports:['Illustrative Playground','5:30 PM',2,'Growth continues beyond the classroom.','Play a sport','demo'],
- dinner:['Evening Dining','7:00 PM',3,'Dinner on campus','Dining at Vedanth','dining'],
- study:['Supervised Study','8:00 PM',3,'Evening study with associate faculty','Daily timetable','clock'],
- night:['Central Garden','10:00 PM',4,'Now imagine your next two years here.','Apply Now','apply']}
-const ids=Object.keys(places),outside=['gate','walk','garden','sports','night'],get=k=>{try{return localStorage.getItem('vedanth.'+k)}catch{}},save=(k,v)=>{try{localStorage.setItem('vedanth.'+k,v)}catch{}}
+
+const get=k=>{try{return localStorage.getItem('v360.'+k)}catch{}},save=(k,v)=>{try{localStorage.setItem('v360.'+k,v)}catch{}}
 const prefs=window.prefs={campus:'boys',programme:'mpc',mode:'student',quality:'auto',reduced:matchMedia('(prefers-reduced-motion:reduce)').matches,...JSON.parse(get('prefs')||'{}')}
-const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),smooth=n=>n*n*(3-2*n),mix=(a,b,t)=>a+(b-a)*t
-let renderer,scene,camera,grounds,ready=false,room=null,id='gate',lighting=null,autoScale=1,paused=false,free=false,hidden=false,complete=get('done')==='yes'
-let yaw=0,pitch=0,open=0,door=0,entry=1,pose=[],motion=null,view='',dirty=true,t=0,then=0,elapsed=0,menu='',clean,stack=[],progress=get('last')
-let sound=false,audio,noise,volume,wheelTime=0,drag,stick=[0,0],keys={},velocity=[0,0]
-const cache=new Map()
-let clockVisit=null,nearby=''
-// Use the same landscape for the views from both sides of the rooms.
-// The local room origin stays at (0,0,0) so that viewpoint and collision coordinates coincide.
-function stageWorld(inRoom){
- const world=grounds.world
- world.visible=true
- world.rotation.y=inRoom?Math.PI/2:0
- const level=({mpc:5,bipc:5,corridor:5,labs:9,library:13,study:17,hostel:6})[id]||3
- world.position.set(inRoom?21:0,inRoom?-level:0,0)
-}
-function nearbyLink(){
- let key='',label=''
- if(free){
-  const [x,,z]=pose
-  if(!room){
-   if(z<-35&&Math.abs(x)<9){key='reception';label='Enter reception'}
-   else if(z<-26&&x>32){key='dining';label='Visit the dining hall'}
-   else if(z<-22&&x<-32){key='seminar';label='Enter the conceptual seminar hall'}
-   else if(x>30){key='hostel';label='Visit the illustrative residence'}
-   else if(x<-14&&z>-21){key='sports';label='Play a sport'}
-   else if(z>-4){key='gate';label='Return to the gate'}
-  }else if(z>7.3){key=['mpc','bipc'].includes(id)?'corridor':route()[route().indexOf(id)-1];label='Exit to '+places[key][0]}
-  else if(id==='corridor'&&z<.9){key=x>0?'bipc':'mpc';label='Enter '+places[key][0]}
-  else if(z<1.8){key='primary';label=places[id][4]}
- }
- const a=key==='primary'||key===id?'primary':'go-'+key
- if(nearby!==a){nearby=a;$('nearby').innerHTML=key?button(a,label,'pill gold'):''}
-}
-function exterior(key){
- const a=innerWidth/innerHeight
- switch(key){
- case 'gate':return [0,1.65,11.15+Math.max(0,1.46-a)*10.1,0,.053]
- case 'walk':return [0,1.65,-8,0,.24]
- case 'garden':return [7.25,1.65,-21,-.301,.451]
- case 'sports':return [-24,1.65,-2,.28,.095]
- case 'night':return [-5,1.65,-15,.14,.39]
- default:return [0,1.65,6.8,0,0]
- }}
-function look(v){return [...v.slice(0,3),Math.atan2(v[3]-v[0],v[2]-v[5]),Math.atan2(v[4]-v[1],Math.hypot(v[3]-v[0],v[5]-v[2]))]}
-function resize(){
- if(!renderer)return
- let a=innerWidth/innerHeight
- camera.aspect=a;camera.fov=clamp(53+Math.max(0,1.46-a)*26,48,83);camera.updateProjectionMatrix()
- const q={low:.64,medium:1,high:1.65,auto:autoScale}[prefs.quality]
- renderer.setPixelRatio(Math.min(devicePixelRatio,q,2200/innerWidth));renderer.setSize(innerWidth,innerHeight,false)
- renderer.shadowMap.enabled=prefs.quality!=='low';renderer.shadowMap.needsUpdate=true
- if(id==='gate'&&!motion&&!free)pose=exterior(id)
- dirty=true
-}
-function light(){
- if(!grounds)return
- grounds.lighting(clockVisit===null?(lighting??places[id][2]):0,!!room);renderer.shadowMap.needsUpdate=true;dirty=true
-}
-window.applyPrefs=()=>{save('prefs',JSON.stringify(prefs));document.body.classList.toggle('reduced',prefs.reduced);resize();ui()}
+const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),right='<i data-icon="right"></i>'
+const yawDiff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
+let menu='',clean=null,stack=[],ready=false,dirty=true,paused=false,renderer,scene,camera,world,p,pathTo
+let autoScale=1,started=false,t=0,last=0,keys={},drag=null,stick=[0,0],velocity=[0,0],wheel=0
+let sound=false,audio,noise,volume,room=null,id='gate',clockVisit=null,stage=0,angleMode=false
+let target=null,path=[],approach='',guided=false,delay=0,stuck=0,want=null,aim=null
+let hint='',stamp=0,near='',context='',locationKey='',trackKey='',liftKey='',boarding=false
+let pointWalk=null,lookLock=0,mode='day',nextFrame=0,stageKey='',walkTime=0
 function button(a,label,style='pill clear'){return '<button class="'+style+'" data-action="'+a+'">'+label+'</button>'}
-const right='<i data-icon="right"></i>'
-function route(){
- const seq=ids.slice()
- if(prefs.programme==='bipc')seq.splice(5,2,'bipc','mpc')
- return seq
-}
-function ui(){
- const first=id==='gate'&&!free,last=id==='night',d=places[id]
- nearbyLink()
- document.querySelector('nav .current')?.classList.remove('current')
- if(first)document.querySelector('.bar nav button').classList.add('current')
- app.classList.toggle('inside',!first)
- $('hero').hidden=!first;$('chapter').hidden=first||hidden;$('tourbar').hidden=first
- $('note').hidden=!first;$('stick').hidden=!free||!(navigator.maxTouchPoints||matchMedia('(pointer:coarse)').matches)
- $('scroll').hidden=last||free
- $('scroll').innerHTML=first?'<i data-icon="mouse"></i><span>'+(innerWidth<=700?'Swipe up':'Scroll')+' to begin your journey</span>':'<i data-icon="mouse"></i><span>Scroll to move · Drag to look</span>'
- $('time').innerHTML='<i data-icon="'+(d[2]>=3?'moon':'sun')+'"></i><strong>'+(clockVisit===null?d[1]:clockVisit===0?'5:30 AM':'7:00 AM')+'</strong><small>'+(clockVisit===null?d[0]:schedule[clockVisit][1])+'</small><b style="--progress:'+((route().indexOf(id)+1)*100/ids.length)+'%"></b>'
- $('tourbar').innerHTML=button('prev','<i data-icon="left"></i> Back')+button('free',free?'Guided tour':'Free walk')+button('hide',hidden?'Show details':'Hide details')+button(last?'gate':'skip',last?'Replay':'Skip tour')
- let controls=''
- if(last)controls=button('primary','Apply Now','pill gold')+button('page-visit','Book a Campus Visit')+button('page-programmes','Explore Programmes')+button('gate','Replay Tour')+button('aerial','Aerial View')
- else if(id==='corridor')controls=button('mpc','Enter MPC','pill gold')+button('bipc','Enter BiPC','pill gold')+button('page-programmes','Compare programmes')
- else if(free&&id==='gate')controls=button('next','Enter Campus','pill gold')
- else if(!first){
-  let label=id==='garden'?'Enter building':id==='reception'?'Academic floor':id==='study'?'Finish tour':'Continue'
-  controls=button('primary',d[4],'pill gold')
-  if(room)controls+=button('views','Viewpoints')
-  if(['mpc','bipc'].includes(id))controls+=button('corridor','Corridor')
-  if(id==='hostel')controls+=button('campus',prefs.campus==='girls'?'Girls’ campus':'Boys’ campus')
-  if(id==='walk')controls+=button('page-programmes','Programmes')
-  controls+=button('next',label+right)
- }
- let intro=last?'You have experienced a day at Vedanth':room&&view?view:d[0]
- if(prefs.mode==='parent'&&['mpc','bipc','sports','study'].includes(id))controls=button('page-'+(id==='sports'?'life':id==='study'?'mentoring':id),'Parent guide')+controls
- $('chapter').innerHTML='<div class="overline">'+intro+'</div><h2>'+(clockVisit===null?d[3]||'Main gate':clockVisit===0?'Wake up on campus.':'Breakfast in the dining hall.')+'</h2><div class="ctas">'+controls+'</div>'
- icons()
-}
-function setRoom(name){
- if(room)scene.remove(room.group)
- room=null
- if(outside.includes(name))return
- const key=name==='dinner'?'dining':name
- if(!cache.has(key)){
-  if(cache.size>=3){
-   const [old,data]=cache.entries().next().value
-   data.group.traverse(m=>{if(m.isInstancedMesh)m.dispose();m.geometry?.dispose();if(m.material){m.material.map?.dispose();m.material.dispose()}})
-   cache.delete(old)
-  }
-  cache.set(key,buildRoom(key))
- }
- room=cache.get(key)
- // Stage interiors separately so that exterior walls never intersect the furnished space.
- room.group.position.set(0,0,0);scene.add(room.group)
-}
-function mount(key){
- id=key;clockVisit=null;setRoom(id);stageWorld(!!room)
- view='';yaw=pitch=0;entry=1;door=0;open=id==='gate'?0:1;pose=exterior(id)
- if(id==='night'){save('done','yes');complete=true}
- if(id!=='gate'){progress=id;save('last',id)}
- light();ui();ambience()
-}
-function move(duration,fn,finish){
- if(prefs.reduced){fn(1);finish?.();dirty=true;return}
- motion={duration,fn,finish,time:0};app.classList.add('moving');dirty=true
-}
-function finishMove(){
- if(!motion)return
- const m=motion;motion=null;m.fn(1);app.classList.remove('moving');m.finish?.();$('fade').style.opacity='0';dirty=true
-}
-function interpolate(a,b,k){
- return a.map((v,i)=>mix(v,i===3?v+Math.atan2(Math.sin(b[i]-v),Math.cos(b[i]-v)):b[i],k))
-}
-function jump(key,guide=false){
- if(!ids.includes(key))return
- close()
- if(!ready){showPage('home');return}
- while(motion)finishMove()
- paused=free=hidden=false;velocity=[0,0];keys={}
- const a=pose.slice(),b=exterior(key),old=id
- a[3]+=yaw;a[4]+=pitch;yaw=pitch=0
- const pair=old+'-'+key
- if(guide&&pair==='study-night'){
-  let changed=false
-  move(4200,k=>{
-   if(k<.16){$('fade').style.opacity=smooth(k/.16);return}
-   if(!changed){mount('night');changed=true}
-   const f=smooth(clamp((k-.16)/.84))
-   $('fade').style.opacity=1-smooth(clamp((k-.16)/.11))
-   pose=interpolate([0,1.65,-41.6,0,.08],b,f)
-   pose[0]*=f;pose[4]+=.18*Math.sin(f*Math.PI)
-  })
- }else if(guide&&['gate-walk','walk-gate','walk-garden','garden-walk','garden-reception'].includes(pair)){
-  const entering=key==='reception',gate=pair.includes('gate')
-  if(gate)cue(194,.6,.034,.2)
-  if(entering)b.splice(0,5,0,1.65,-47.56,0,0)
-  move(gate?3400:entering?3750:2500,k=>{
-   const f=smooth(k)
-   pose=interpolate(a,b,f)
-   if(gate){open=smooth(clamp(((old==='gate'?k:1-k)-.02)*2.5));renderer.shadowMap.needsUpdate=true}
-   if(pair==='walk-garden'||pair==='garden-walk'){
-    const r=key==='garden'?f:1-f
-    pose[0]=7.25*smooth(clamp((r-.5)*2));pose[2]=-8-13*smooth(clamp(r*1.44))
-   }
-   if(entering){
-    pose[0]=a[0]*(1-smooth(clamp(k*2.8)))
-    pose[2]=mix(-21,-47.54,smooth(clamp((k-.19)/.81)))
-    pose[3]=a[3]*(1-smooth(clamp(k*2.8)))
-    pose[4]+=.23*Math.sin(2*Math.PI*k)*Math.max(0,1-k*1.22);door=smooth(clamp((k-.56)*4));$('fade').style.opacity=smooth(clamp((k-.88)*8.4))}
-   if(key==='garden')pose[4]+=.085*Math.sin(f*Math.PI)
-  },()=>{mount(key);if(entering)enter()})
- }else{
-  let changed=false
-  move(guide?680:350,k=>{
-   $('fade').style.opacity=Math.sin(Math.PI*k)
-   if(k>=.5&&!changed){mount(key);changed=true;entry=guide&&room?0:1;if(!entry)pose=[0,1.65,11,0,0]}
-  },()=>{if(guide&&room)enter()})
- }
-}
-function enter(){cue(260,.48,.028,-.2);move(1520,k=>{entry=k;pose=[0,1.65,mix(11,6.8,smooth(k)),0,0]})}
-window.goTour=key=>jump(key)
-function step(n){
- if(motion||paused||!ready)return
- const key=route()[route().indexOf(id)+n]
- if(key)jump(key,true)
- else if(n<0)jump('gate')
-}
-function viewpoint(v){
- close();free=false;hidden=false;view=v
- const b=v==='Aerial view'?[-19,38,33,.254,-.56]:v?look(room.views[v]):exterior(id)
- const a=pose.slice();a[3]+=yaw;a[4]+=pitch;pitch=yaw=0
- if(id==='night')move(4100,k=>{pose=interpolate(a,b,smooth(k))},ui)
- else move(520,k=>{$('fade').style.opacity=Math.sin(k*Math.PI);if(k>=.5)pose=b},ui)
-}
-let samples=0,period=0
-function frame(now){
- const delta=Math.min(150,now-(then||now));then=now
- requestAnimationFrame(frame)
- if(!ready||panel.open||paused||document.hidden)return
- if(!prefs.reduced)t+=delta*.001
- if(sound&&now>nextSound){
-  if((free&&Math.hypot(...velocity)>.3)||motion&&Math.abs(pose[2]-lastZ)>.04){
-   cue(122,.115,.045,.015);nextSound=now+465
-  }else if(id==='dinner'||id==='dining'){
-   cue(1280+Math.random()*500,.14,.008,Math.random()-.5);nextSound=now+1200+Math.random()*2200
-  }
-  lastZ=pose[2]
- }
- if(motion){
-  motion.time+=delta
-  if(motion.time>=motion.duration)finishMove()
-  else motion.fn(motion.time/motion.duration)
- }
- if(free&&!motion){walk(Math.min(.06,delta*.001));nearbyLink()}
- if(!dirty&&!motion&&(!free||(!velocity[0]&&!velocity[1]))&&(prefs.reduced||room&&id!=='seminar'||now-elapsed<32))return
- elapsed=now;dirty=false
- camera.position.set(...pose.slice(0,3));camera.rotation.set(pose[4]+pitch,-pose[3]-yaw,0,'YXZ')
- grounds.update(t,open,door,camera);room?.update(t,entry)
- renderer.render(scene,camera)
- if(prefs.quality==='auto'&&!room&&samples<55){
-  samples++;period+=delta
-  if(samples===55&&period>1925){autoScale=.74;resize()}
- }
-}
-async function init(){
- ui();document.body.classList.toggle('reduced',prefs.reduced)
- const meter=loader.querySelector('progress')
- try{
-  if(!T)throw Error('3D engine unavailable')
-  await $('crest').decode()
-  window.crest=$('crest')
-  meter.value=1
-  scene=new T.Scene();camera=new T.PerspectiveCamera(53,1,.052,235)
-  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
-  renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
-  resize();meter.value=2
-  await new Promise(r=>requestAnimationFrame(r))
-  grounds=buildGrounds(scene)
-  meter.value=3;mount('gate')
-  camera.position.set(...pose.slice(0,3));camera.rotation.x=pose[4];grounds.update(0,0,0,camera)
-  renderer.render(scene,camera);meter.value=4
-  ready=true;loader.hidden=true;requestAnimationFrame(frame)
-  if(location.hash)showPage(location.hash.slice(1))
- }catch(e){console.warn(e);fallback()}
-}
-function fallback(){
- ready=false;loader.hidden=false
- $('loadlabel').innerHTML='3D is unavailable on this device. '+button('retry','Retry')
- loader.querySelector('progress').hidden=true;showPage(Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'home')
-}
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()})
-window.addEventListener('resize',()=>{resize();ui()})
 const action=(a,label,on=false)=>button(a,label,'choice'+(on?' on':''))
 const initialTitle=document.title
 function close(){
@@ -289,6 +32,8 @@ function close(){
  clean?.();clean=null;stack=[];menu='';panel.close();inside.replaceChildren();dirty=true
 }
 function dialog(key,title,html){
+ keys={};velocity=[0,0];stick=[0,0];wheel=0
+ if($('objectHint'))$('objectHint').hidden=true
  if(menu&&key!==menu)stack.push(menu)
  document.title=title+' | Vedanth IIT & NEET Academy'
  clean?.();clean=null;menu=key
@@ -309,24 +54,6 @@ function showPage(key){
 window.showPage=showPage
 window.addEventListener('hashchange',()=>{if(location.hash)showPage(location.hash.slice(1));else close()})
 const list=arr=>'<div class="linklist">'+arr.map(([a,text])=>button(a,text+right,'')).join('')+'</div>'
-function settings(){
- dialog('settings','Tour settings',[
-  ['Experience','mode',['student','parent']],['Residential campus','campus',['boys','girls']],['Preferred programme','programme',['mpc','bipc']],['Graphics','quality',['auto','low','medium','high']]
- ].map(([label,prop,opts])=>'<strong>'+label+'</strong><div class="row">'+opts.map(v=>action('set-'+prop+'-'+v,({mpc:'MPC + IIT-JEE',bipc:'BiPC + NEET',boys:'Boys’',girls:'Girls’'})[v]||v[0].toUpperCase()+v.slice(1),v===prefs[prop])).join('')+'</div>').join('')+
- '<strong>Accessibility</strong><div class="row">'+action('reduced','Reduced motion '+(prefs.reduced?'on':'off'),prefs.reduced)+action('page-home','Lightweight site')+action('pause',paused?'Resume tour':'Pause tour')+'</div>'+
- (complete?'<strong>Campus lighting</strong><div class="row">'+['Morning','Afternoon','Golden hour','Evening','Night','Schedule'].map((s,i)=>action('light-'+i,s,(lighting??5)===i)).join('')+'</div>':'')+
- '<p>Scroll, swipe up or down, or use W and S to change stops. Drag to look around. In Free walk, use WASD, the arrow keys or the touch joystick. Press M for the map, E to interact, Enter to continue, Space to pause and Esc to leave an activity.</p><p>The two separate residential campuses use the same illustrative model. Your selection sets your enquiry preference.</p>')
-}
-function primary(){
- if(motion)return
- if(free&&nearby&&nearby!=='go-'&&nearby!=='primary')return dispatch(nearby)
- if(id==='gate')step(1)
- else if(id==='corridor')jump(prefs.programme,true)
- else if(places[id][5]==='demo'){
-  dialog('demo',({sports:'Playground • Illustrative activities',labs:'Laboratory workbench',bipc:'BiPC • Interactive board',mpc:'MPC • Interactive board'})[id])
-  clean=startDemo(id,inside)
- }else dispatch(places[id][5])
-}
 const schedule=[['5:30 AM','Wake up','hostel',5.5],['7:00 – 7:30 AM','Breakfast','dining',7],['7:30 AM – 1:00 PM','Teaching classes',null,7.5],['1:00 – 2:00 PM','Lunch','dining',13],['2:00 – 5:30 PM','Working session with senior faculty','mentoring',14],['5:30 – 6:30 PM','Snacks and sports','sports',17.5],['7:00 – 8:00 PM','Dinner','dinner',19],['8:00 – 10:00 PM','Working session with associate faculty','study',20]]
 function clock(){
  if(!ready)return showPage('hostel')
@@ -374,97 +101,6 @@ function clock(){
  const index=schedule.findIndex(s=>s[2]===id||!s[2]&&['mpc','bipc'].includes(id))
  draw(clockVisit??(index>=0?index:id==='night'?7:1))
 }
-function map(){
- if(!ready)return showPage('home')
- dialog('map','Campus map','<div id="mapBox"></div><div class="row" style="margin:12px 0">'+action('zoomout','−')+action('zoomin','+')+'<span id="preview"></span></div><p>Drag to rotate. Gold marks your location. Conceptual 3D campus visualisation based on supplied references. Actual layout and appearance may vary.</p>'+list(ids.map(k=>['go-'+k,places[k][0]])))
- const box=$('mapBox'),c=new T.PerspectiveCamera(44,1,.1,300),v=document.createElement('canvas')
- box.append(v)
- let angle=.26,dist=121,down=null
- const zones=[['gate','Gate',0,6,0],['garden','Academics',0,24,-47],['sports','Sports',-24,2,-10],['dining','Dining',46,10,-46],['seminar','Seminar',-46,10,-47],['hostel','Hostel',48,15,-13]]
- const current=zones.some(z=>z[0]===id)?id:id==='dinner'?'dining':id==='walk'?'gate':'garden'
- const pins=zones.map(([key,label])=>{const btn=document.createElement('button');btn.textContent=label;btn.className=current===key?'here':'';btn.onclick=()=>{choose(key);if(key==='garden')inside.querySelector('.linklist').scrollIntoView({block:'nearest'})};box.append(btn);return btn})
- function choose(k){$('preview').innerHTML=action('go-'+k,'Visit '+places[k][0]+' →',true)}
- choose(id)
- function render(){
-  const b=box.getBoundingClientRect(),w=v.width=Math.round(b.width),h=v.height=Math.round(b.height)
-  c.aspect=w/h;c.fov=Math.min(91,44/Math.min(1,c.aspect/1.5));c.updateProjectionMatrix()
-  c.position.set(Math.sin(angle)*dist*.74,dist*.74,Math.cos(angle)*dist*.74-26);c.lookAt(0,0,-26)
-  if(room)room.group.visible=false
-  stageWorld(false);grounds.sky.visible=false;scene.background=new T.Color('#c7dcec')
-  grounds.lighting(1,false)
-  renderer.render(scene,c);v.getContext('2d').drawImage(canvas,0,0,w,h)
-  scene.background=null;grounds.sky.visible=true;stageWorld(!!room);if(room)room.group.visible=true;light()
-  zones.forEach((z,i)=>{let p=new T.Vector3(...z.slice(2)).project(c)
-   pins[i].style.left=clamp((p.x+1)*w/2,40,w-40)+'px';pins[i].style.top=clamp((1-p.y)*h/2,18,h-18)+'px'
-  })
- }
- v.onpointerdown=e=>{down=e.clientX;v.setPointerCapture(e.pointerId)}
- v.onpointermove=e=>{if(down!==null){angle+=(e.clientX-down)*.011;down=e.clientX;render()}}
- v.onlostpointercapture=()=>down=null
- box.parentElement.querySelectorAll('[data-action^="zoom"]').forEach(b=>b.onclick=()=>{dist=clamp(dist+(b.dataset.action==='zoomin'?-18:18),78,194);render()})
- render();window.addEventListener('resize',render);clean=()=>window.removeEventListener('resize',render)
-}
-function dispatch(a){
- if(a.startsWith('page-'))return showPage(a.slice(5))
- if(a.startsWith('go-'))return jump(a.slice(3))
- if(a.startsWith('view-'))return viewpoint(a.slice(5))
- if(a.startsWith('time-')){
-  const i=+a.slice(5);jump(schedule[i][2]||prefs.programme);finishMove()
-  if(i<2){clockVisit=i;light();ui()}
-  return
- }
- if(a.startsWith('light-')){lighting=+a.slice(6);if(lighting===5)lighting=null;light();return settings()}
- if(a.startsWith('set-')){const [,prop,v]=a.split('-');prefs[prop]=v;window.applyPrefs();return settings()}
- switch(a){
- case 'menu':return dialog('menu','Explore Vedanth',list([['gate','Main gate'],['map','Virtual campus tour'],...['about','programmes','life','admissions','career','blog','faq','contact','apply','visit','home'].map(k=>['page-'+k,pages[k]]),['settings','Tour settings'],...(ids.includes(progress)?[['go-'+progress,'Resume at '+places[progress][0]]]:[])]))
- case 'views':return dialog('views','Choose a viewpoint',list(['',...Object.keys(room.views)].map(k=>['view-'+k,k||'Entrance'])))
- case 'aerial':return viewpoint(view?'':'Aerial view')
- case 'campus':case 'settings':return settings()
- case 'clock':return clock()
- case 'map':return map()
- case 'demo':case 'primary':return primary()
- case 'close':return close()
- case 'retry':return location.reload()
- case 'gate':lighting=null;return jump('gate')
- case 'mpc':case 'bipc':if(id==='corridor'){prefs.programme=a;save('prefs',JSON.stringify(prefs))}return jump(a,true)
- case 'corridor':return jump(a,true)
- case 'next':if(paused){paused=false;ui();return}return step(1)
- case 'prev':return step(-1)
- case 'free':free=!free;hidden=free
-  if(!free||view){view='';pose=exterior(id);yaw=pitch=0}
-  if(free)pose[4]=0
-  keys={};velocity=[0,0];dirty=true;ui();return
- case 'hide':hidden=!hidden;ui();return
- case 'skip':return showPage('home')
- case 'pause':if(paused){close();paused=false;return}close();paused=true;if(paused)dialog('pause','Tour paused','<div class="row">'+action('pause','Resume tour',true)+'</div>');return
- case 'reduced':prefs.reduced=!prefs.reduced;window.applyPrefs();return settings()
- case 'sound':return toggleSound()
- default:if(pages[a])return showPage(a)
- }
-}
-$('back').onclick=()=>{const a=stack.pop();menu='';dispatch(pages[a]?'page-'+a:a)}
-// Chrome can suppress a synthetic click just after a tour swipe. Handle taps on
-// the fixed tour controls here, leaving links, forms and scrolling panels native.
-let tapStart
-app.addEventListener('touchstart',e=>{
- const point=e.touches[0],button=e.target.closest('button')
- tapStart=button&&e.touches.length===1?{button,x:point.clientX,y:point.clientY}:null
-},{passive:true})
-app.addEventListener('touchend',e=>{
- const start=tapStart,point=e.changedTouches[0]
- tapStart=null
- if(!start||!e.cancelable||!start.button.isConnected||Math.hypot(start.x-point.clientX,start.y-point.clientY)>12)return
- e.preventDefault()
- start.button.click()
-},{passive:false})
-document.addEventListener('click',e=>{
- if(e.target.closest('.vi-guide'))return
- const b=e.target.closest('button')
- if(b?.dataset.action)dispatch(b.dataset.action)
- else if(b?.dataset.page)showPage(b.dataset.page)
- else if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}
-})
-panel.oncancel=e=>{e.preventDefault();close()}
 let lastZ=0,nextSound=0
 function cue(frequency,duration,gain,pan){
  if(!sound||!audio)return
@@ -495,74 +131,442 @@ function toggleSound(){
  }
  audio.resume();sound=!sound;ambience();$('sound').setAttribute('aria-label',sound?'Mute sound':'Enable sound');$('sound').innerHTML='<i data-icon="'+(sound?'sound':'mute')+'"></i>';icons()
 }
-function walk(dt){
- const side=stick[0]+Number(!!keys.d)-Number(!!keys.a),fwd=stick[1]+Number(!!keys.w)-Number(!!keys.s),a=yaw+pose[3]
- const scale=3.6/Math.max(1,Math.hypot(side,fwd))
- velocity=[side*Math.cos(a)+fwd*Math.sin(a),side*Math.sin(a)-fwd*Math.cos(a)].map((v,i)=>{let b=mix(velocity[i],scale*v,dt*10);return Math.abs(b)<.01?0:b})
- const fits=(x,z)=>{
-  if(room){if(Math.abs(x)>7.6||Math.abs(z)>8.43)return false}
-  else{
-   if(Math.abs(x)>52||z>15||z< -41.7||Math.abs(z)<1.48&&(Math.abs(x)>5.39||Math.abs(x)>1.3+4.36*open))return false
-   if(grounds.people.some(({p})=>p.visible&&Math.hypot(x-p.position.x,z-p.position.z)<.54))return false
-  }
-  return !(room||grounds).obstacles.some(([cx,cz,w,d])=>Math.abs(x-cx)<w*.5+.26&&Math.abs(z-cz)<d*.5+.26)
+const morning=['7:15 AM','1:00 PM','5:30 PM','7:00 PM','10:00 PM']
+const sceneNames=['Morning','Afternoon','Golden hour','Evening','Night']
+const contextName={sports:'Play a sport',mpc:'Explore the board',bipc:'Explore the board',labs:'Use the lab',library:'Read a book',dining:'Dining at Vedanth',mentoring:'Open mentor notebook',hostel:'Residential life',study:'Daily schedule',seminar:'Start presentation',reception:'Admissions desk'}
+const reception={x:0,z:-.69,level:0,title:'Reception'}
+const gate={x:0,z:56,level:0,title:'Main gate'}
+const playing={x:-24,z:39,level:0,title:'Playground'}
+function tip(message,duration=3400){
+ $('notice').textContent=message;$('notice').classList.add('on')
+ clearTimeout(stamp);stamp=setTimeout(()=>$('notice').classList.remove('on'),duration)
+}
+function settings(){
+ dialog('settings','Explore your way',[
+  ['Experience','mode',['student','parent']],['Residential campus','campus',['boys','girls']],['Preferred programme','programme',['mpc','bipc']],['Graphics','quality',['auto','low','medium','high']]
+ ].map(([label,prop,opts])=>'<strong>'+label+'</strong><div class="row">'+opts.map(v=>action('set-'+prop+'-'+v,({mpc:'MPC + IIT-JEE',bipc:'BiPC + NEET',boys:'Boys’',girls:'Girls’'})[v]||v[0].toUpperCase()+v.slice(1),v===prefs[prop])).join('')+'</div>').join('')+
+ '<strong>Light on campus</strong><div class="row">'+sceneNames.map((s,i)=>action('light-'+i,s,i===stage)).join('')+'</div>'+
+ '<strong>Motion & access</strong><div class="row">'+action('reduced','Reduced motion '+(prefs.reduced?'on':'off'),prefs.reduced)+action('page-home','Lightweight guide')+action('controls','Walking controls')+'</div>'+
+ '<p>This is an illustrative layout. The two separate residential campuses share the same walkable model. Your choice sets the contact and enquiry preference.</p>')
+}
+function controls(){dialog('controls','Walking controls',
+ '<strong>Look around</strong><p>Drag in any direction. Keep dragging to turn a full circle. Use the left and right arrow keys to turn, or choose Look around for a slow panorama.</p>'+
+ '<strong>Walk anywhere</strong><p>Move the joystick or use WASD. Hold Shift to move faster. Scroll to walk forwards and backwards. Tap a clear floor area for a short walk. You can take over a guided walk at any time.</p>'+
+ '<strong>Between floors</strong><p>Go up the left staircase, cross at the landing and climb the second flight. Come down the opposite way. Alternatively, step into the lift and select your floor. Doors slide open automatically.</p>'+
+ '<strong>Explore</strong><p>Tap the objects in a room or press E to interact. Open the directory with M to follow a walking route. Press Escape to stop walking or close a panel.</p>'+
+ '<div class="row">'+action('map','Campus directory',true)+action('pan','Look around')+action('close','Return to campus')+'</div>')
+}
+function map(){
+ if(!ready)return showPage('home')
+ dialog('map','Campus directory')
+ clean=openPlan(inside,{...p,floors:world.floors,target,route:requestRoute,stop:()=>{close();stop()}})
+}
+function requestRoute(dest){
+ if(!ready)return showPage('home')
+ if(world.ride){close();return tip('Choose a destination after the lift stops.')}
+ want=dest
+ if(dest.level!==p.level&&world.stair===null&&!world.insideLift()){
+  dialog('access','How would you like to get there?',
+   '<p>'+dest.title+' · '+(dest.level?'Floor '+dest.level:'Ground floor')+'</p><div class="row">'+action('by-stairs','Take the stairs',true)+action('by-lift','Use the lift',true)+'</div><p>The guide walks with you from where you are. Drag to look around, or move the joystick to take over.</p>')
+ }else startRoute(dest,world.stair!==null?'stairs':'lift')
+}
+function guideTo(key){
+ if(!ready)return showPage('home')
+ const k=key==='dinner'?'dining':key
+ let dest=({gate,walk:reception,garden:reception,reception,sports:playing,night:gate,corridor:{x:0,z:-3,level:1,title:'Academic floor'}})[k]
+ if(!dest)dest=world.floors.flat().find(v=>v.id===k&&(k!=='study'||v.title==='Study Hall')&&(k!=='mpc'&&k!=='bipc'||!v.variant))
+ if(dest)requestRoute({level:dest.level,x:dest.x,z:dest.z,title:dest.title})
+}
+window.goTour=guideTo
+function start(){
+ if(started)return
+ started=true;app.classList.add('inside')
+ $('hero').hidden=$('note').hidden=$('scroll').hidden=true
+ $('walker').hidden=$('stick').hidden=false
+ $('help').innerHTML=button('pan','360° <span class="wide">Look around</span>')+button('controls','?','circle')
+ dirty=true;resize()
+}
+function stop(){
+ target=null;path=[];guided=false;pointWalk=null;angleMode=false;aim=null;stuck=0;velocity=[0,0];wheel=0;trackKey='';dirty=true
+ $('track').hidden=true
+}
+function startRoute(dest,via='lift'){
+ close();start();stop();lookLock=0
+ target=dest;approach=via;path=pathTo(dest,via)
+ if(dest.title==='Reception'&&p.z>0&&dest.z<0){path=path.filter(a=>a.z>0);path.push({x:0,z:-.69})}
+ guided=true;delay=0;keys={}
+ updateHUD()
+}
+function selectFloor(n){
+ if(!world.travel(n))return
+ stop();keys={};cue(798,.45,.045,0);boarding=true
+}
+function arrive(){
+ const d=target;stop()
+ if(!d)return
+ aim=d.title==='Corridor'||d.z===-3&&d.x===4?{yaw:d.x<0?Math.PI/2:-Math.PI/2,pitch:0}:d.x===-24?{yaw:0,pitch:-.08}:d.z>0?{yaw:0,pitch:.11}:{yaw:0,pitch:d.title==='Reception'?innerWidth<700?.09:.02:0}
+ if(world.entry?.id==='hostel')tip('Tap the beds, lamps or wardrobe doors to use them.',4600)
+ else if(world.entry?.id==='wash')tip('Tap a basin to run the water.',3500)
+ else if(d.title==='Reception')tip('Drag to look around  ·  Walk with the joystick or WASD',4300)
+ else if(d.title==='Lift')tip('Select a floor on the lift panel.',4200)
+ else tip('You’ve reached '+d.title)
+}
+function step(dt){
+ if(world.ride){velocity=[0,0];return}
+ if(boarding){boarding=false;cue(908,.39,.044,0);if(!guided){aim={yaw:Math.PI,pitch:0};tip('Doors open · Walk out into '+world.levels[p.level])}}
+ if(angleMode&&!drag)p.yaw+=dt*.235
+ if(aim&&!drag){
+  const a=yawDiff(p.yaw,aim.yaw),b=aim.pitch-p.pitch
+  p.yaw+=a*Math.min(1,dt*5.8);p.pitch+=b*Math.min(1,dt*5.8)
+  if(Math.abs(a)+Math.abs(b)<.007)aim=null
+  dirty=true
  }
- let x=pose[0]+velocity[0]*dt,z=pose[2]+velocity[1]*dt
- if(fits(x,pose[2]))pose[0]=x
- if(fits(pose[0],z))pose[2]=z
- if(room&&z>8.4&&Math.abs(x)<1.1&&velocity[1]>0)jump(['mpc','bipc'].includes(id)?'corridor':route()[route().indexOf(id)-1],true)
- else if(!room&&z< -41.6&&Math.abs(x)<2)jump('reception',true)
+ let dx=0,dz=0
+ const waypoint=guided?path[0]:pointWalk
+ if(waypoint){
+  const ax=waypoint.x-p.x,az=waypoint.z-p.z,dist=Math.hypot(ax,az)
+  if(dist<.115){
+   if(pointWalk){pointWalk=null;return}
+   if(waypoint.lift!==undefined&&p.level!==waypoint.lift){
+    if(world.travel(waypoint.lift)){boarding=true;cue(750,.38,.043,0)}
+    return
+   }
+   path.shift();if(!path.length)arrive();return
+  }
+  const a=Math.atan2(ax,-az),d=yawDiff(p.yaw,a)
+  const focus=guided&&!drag&&performance.now()>lookLock
+  if(focus){
+   p.yaw+=d*Math.min(1,dt*5)
+   const desired=waypoint.stair?(waypoint.stair>0?.12:-.36):p.z>13?.22:p.z>6?.09:0
+   p.pitch+=(desired-p.pitch)*Math.min(1,dt*3.6)
+  }
+  const speed=(waypoint.stair?3.55:world.entry||pointWalk?3.8:p.z>7?8.3:5.4)*(prefs.reduced?.65:1)
+  const stride=focus&&Math.abs(d)>1.13?0:Math.min(dist,dt*speed*clamp(dist*.86,.43,1))
+  dx=ax/dist*stride;dz=az/dist*stride
+ }else{
+  const lateral=stick[0]+Number(!!keys.d)-Number(!!keys.a)
+  const toward=stick[1]+Number(!!keys.w)-Number(!!keys.s)+clamp(wheel,-1,1)
+  wheel*=Math.exp(-5*dt);if(Math.abs(wheel)<.025)wheel=0
+  const a=p.yaw,scale=(keys.shift?6:3.45)/Math.max(1,Math.hypot(lateral,toward))
+  const vx=(lateral*Math.cos(a)+toward*Math.sin(a))*scale,vz=(lateral*Math.sin(a)-toward*Math.cos(a))*scale
+  velocity[0]+=(vx-velocity[0])*Math.min(1,dt*14);velocity[1]+=(vz-velocity[1])*Math.min(1,dt*14)
+  if(Math.abs(velocity[0])+Math.abs(velocity[1])<.012)velocity=[0,0]
+  dx=velocity[0]*dt;dz=velocity[1]*dt
+ }
+ if(keys.left||keys.right){p.yaw+=((keys.right?1:0)-(keys.left?1:0))*dt*1.83;dirty=true}
+ if(waypoint||angleMode||aim)dirty=true
+ if(!dx&&!dz)return
+ const travel=world.shift(dx,dz)
+ if(waypoint&&travel<.001)stuck+=dt
+ else stuck=0
+ if(stuck>1.2){stop();tip('Path blocked. Walk around the obstacle or choose another route.')}
+ if(travel){dirty=true;walkTime+=travel;if(walkTime>.94){walkTime=0;cue(111,.097,.028,-.12)}}
 }
-function pick(e){
- const ray=new T.Raycaster(),p=new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)
- ray.setFromCamera(p,camera)
- if(room){const hits=room.picks.flatMap(o=>ray.intersectObject(o.object).map(h=>({...h,action:o.action}))).sort((a,b)=>a.distance-b.distance)
-  if(hits.length)dispatch(hits[0].action)
- }else if(id==='gate'&&ray.intersectObjects(grounds.gates,true).length)step(1)
+
+function updateHUD(){
+ const loc=world.location(),entry=world.entry
+ const key=[loc,p.level,stage,clockVisit,started].join('/')
+ if(key!==locationKey){
+  locationKey=key
+  room=p.z<0;id=entry?.id||(loc==='Playground'?'sports':loc==='Reception'?'reception':'')
+  $('where').textContent=loc
+  $('floor').textContent=world.ride?'↕':p.z>0?'◎':p.level||'G'
+  const time=clockVisit===null?morning[stage]:['5:30 AM','7:00 AM','7:30 AM','1:00 PM','2:00 PM','5:30 PM','7:00 PM','8:00 PM'][clockVisit]
+  $('time').innerHTML='<i data-icon="'+(stage>2?'moon':'sun')+'"></i><strong>'+time+'</strong><small>'+(started?'Daily routine':'Main Gate')+'</small>'
+  ambience();icons()
+ }
+ if(!started)return
+ let labels='',state=[world.ride?.to,world.insideLift(),p.level,Math.round(world.car),guided].join(':')
+ if(liftKey!==state){
+  liftKey=state
+  $('carpanel').hidden=!world.insideLift()
+  if(world.insideLift()){
+   if(world.ride)labels='<strong>Lift &nbsp; '+(Math.round(world.car)||'G')+' &nbsp; '+(world.ride.from<world.ride.to?'↑':'↓')+' &nbsp; '+world.levels[world.ride.to]+'</strong>'
+   else if(!guided)labels='<details><summary>Floors</summary><div>'+world.levels.map((name,i)=>'<button data-action="floor-'+i+'" '+(i===p.level?'disabled':'')+'><b>'+(i||'G')+'</b>'+name+'</button>').reverse().join('')+'</div></details>'+button('exitlift','Walk out','exit')
+   $('carpanel').hidden=!labels
+   $('carpanel').innerHTML=labels
+  }
+ }
+ const signature=[guided,target?.title,approach,angleMode].join('/')
+ if(trackKey!==signature){
+  trackKey=signature
+  $('track').hidden=!guided&&!angleMode
+  $('track').innerHTML=(angleMode?'360° panorama':'Walking to '+(target?.title||''))+' '+button('stop','Stop','halt')
+ }
+ const kind=world.insideLift()||guided||world.ride?'':entry?entry.id:loc==='Reception'?'lobby':id==='sports'?'sports':world.stair!==null?'stairs':''
+ const nearKey=kind+'-'+entry?.temp+'-'+prefs.mode
+ if(nearKey!==near){
+  near=nearKey
+  let html=''
+  if(kind==='lobby')html=button('page-reception','Reception desk')+button('map','Find a room '+right,'pill gold')
+  else if(kind==='stairs')html='<span>Follow the steps around the landing</span>'
+  else if(kind==='sports')html=button('primary','Play a sport','pill gold')
+  else if(entry&&kind){
+   if(contextName[kind])html+=button('primary',contextName[kind],'pill gold')
+   if(kind==='mpc'||kind==='bipc')html+=button('page-'+kind,prefs.mode==='parent'?'Parent guide':'Programme')
+   if(kind!=='wash')html+=button('ac','❄ &nbsp; AC '+(entry.temp===null?'off':entry.temp+'°C'))
+   html+=button('exitroom','Exit room')
+  }
+  $('nearby').innerHTML=html;icons()
+ }
 }
-canvas.onpointerdown=e=>{if(!ready||motion)return;drag={x:e.clientX,y:e.clientY,yaw,pitch};canvas.setPointerCapture(e.pointerId)}
+function setStage(n){stage=n;world.setLight(n);renderer.shadowMap.needsUpdate=true;dirty=true}
+function primary(){
+ if(!ready)return
+ const r=world.entry
+ if(['mpc','bipc','labs','sports'].includes(id)){
+  dialog('demo',id==='sports'?'Playground • Illustrative activities':r.title)
+  clean=startDemo(id,inside)
+  if(id==='labs')inside.querySelectorAll('.vd-tabs button')[r.variant]?.click()
+ }else if(id==='study')clock()
+ else if(id==='reception'&&r)showPage('admissions')
+ else if(pages[id])showPage(id)
+ else if(!started)startRoute(reception)
+ else map()
+}
+function ac(){
+ const r=world.entry
+ if(!r)return
+ dialog('ac','Air conditioning','<strong>'+r.title+'</strong><p>Try the room controls. The temperature changes on the wall displays in the virtual room.</p><div class="row">'+[18,20,22,23,24,26].map(n=>action('temp-'+n,n+'°C',n===r.temp)).join('')+action('temp-off','Off',r.temp===null)+'</div>')
+}
+function interact(hit){
+ const r=world.entry
+ if(hit.action==='floor')return selectFloor(hit.floor)
+ if(hit.action==='academics')return guideTo('corridor')
+ if(hit.action==='dining'||hit.action==='hostel')return guideTo(hit.action)
+ if(hit.action==='reception')return showPage('reception')
+ if(hit.action==='ac')return ac()
+ if(hit.action==='wardrobe'){tip(r.model.toggleWardrobe(hit.object)?'Wardrobe open':'Wardrobe closed');dirty=true;return}
+ if(hit.action==='desk'){tip(r.model.toggleLamp(hit.object)?'Reading lamp on':'Reading lamp off');dirty=true;return}
+ if(hit.action==='bed'||hit.action==='tap'){
+  const on=r.model.toggleObject(hit.object);animateTo=performance.now()+(hit.action==='tap'?4800:900);dirty=true
+  return tip(hit.action==='tap'?(on?'Tap running':'Tap turned off'):(on?'Blanket folded':'Blanket spread'),1500)
+ }
+ primary()
+}
+function dispatch(a){
+ if(a.startsWith('page-'))return showPage(a.slice(5))
+ if(a.startsWith('floor-'))return selectFloor(+a.slice(6))
+ if(a.startsWith('by-'))return startRoute(want,a.slice(3))
+ if(a.startsWith('time-')){
+  const i=clockVisit=+a.slice(5);setStage([0,0,0,1,1,2,3,3][i])
+  return guideTo(schedule[i][2]||prefs.programme)
+ }
+ if(a.startsWith('light-')){clockVisit=null;setStage(+a.slice(6));close();tip(sceneNames[stage]+' lighting');return}
+ if(a.startsWith('set-')){const [,prop,v]=a.split('-');prefs[prop]=v;window.applyPrefs();return settings()}
+ if(a.startsWith('temp-')){
+  const v=a.slice(5),r=world.entry;r.temp=v==='off'?null:Number(v)
+  r.model.setAC(r.temp);close();tip(r.temp?'AC set to '+r.temp+'°C':'AC switched off');return
+ }
+ switch(a){
+ case 'menu':return dialog('menu','Explore Vedanth',list([['map','Campus directory'],['controls','Walking controls'],['gate','Walk to the gate'],['next','Walk to reception'],['pan','360° panorama'],['clock','Daily schedule'],...['about','programmes','life','admissions','career','blog','faq','contact','apply','visit','home'].map(k=>['page-'+k,pages[k]]),['settings','Tour settings']]))
+ case 'controls':return controls()
+ case 'stop':stop();return
+ case 'pan':close();start();stop();angleMode=true;return
+ case 'map':return map()
+ case 'clock':return clock()
+ case 'settings':return settings()
+ case 'reduced':prefs.reduced=!prefs.reduced;window.applyPrefs();return settings()
+ case 'sound':return toggleSound()
+ case 'gate':if(!started){close();return}return requestRoute(gate)
+ case 'next':return requestRoute(reception)
+ case 'exitlift':return startRoute({level:p.level,x:4,z:-3,title:world.levels[p.level]})
+ case 'exitroom':if(world.entry)return startRoute({level:p.level,x:world.entry.x,z:-3,title:'Corridor'});return
+ case 'close':return close()
+ case 'retry':return location.reload()
+ case 'ac':return ac()
+ case 'primary':case 'demo':return primary()
+ }
+}
+$('back').onclick=()=>{const a=stack.pop();menu='';dispatch(pages[a]?'page-'+a:a)}
+// Chrome can suppress a synthetic click just after a tour swipe. Handle taps on
+// the fixed tour controls here, leaving links, forms and scrolling panels native.
+let tapStart
+app.addEventListener('touchstart',e=>{
+ const point=e.touches[0],button=e.target.closest('button')
+ tapStart=button&&e.touches.length===1?{button,x:point.clientX,y:point.clientY}:null
+},{passive:true})
+app.addEventListener('touchend',e=>{
+ const start=tapStart,point=e.changedTouches[0]
+ tapStart=null
+ if(!start||!e.cancelable||!start.button.isConnected||Math.hypot(start.x-point.clientX,start.y-point.clientY)>12)return
+ e.preventDefault()
+ start.button.click()
+},{passive:false})
+document.addEventListener('click',e=>{
+ if(e.target.closest('.vi-guide'))return
+ const b=e.target.closest('button')
+ if(b?.dataset.action)dispatch(b.dataset.action)
+ else if(b?.dataset.page)showPage(b.dataset.page)
+ else if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}
+})
+panel.oncancel=e=>{e.preventDefault();close()}
+
+function resize(){
+ if(!renderer)return
+ const a=innerWidth/innerHeight
+ camera.aspect=a
+ const q={low:.65,medium:1,high:1.55,auto:autoScale}[prefs.quality]
+ renderer.setPixelRatio(Math.min(devicePixelRatio,q,2160/innerWidth))
+ renderer.setSize(innerWidth,innerHeight,false)
+ renderer.shadowMap.enabled=prefs.quality!=='low';renderer.shadowMap.needsUpdate=true
+ if(!started&&p)p.z=48+10.65+Math.max(0,1.46-a)*10.1
+ dirty=true
+}
+window.applyPrefs=()=>{save('prefs',JSON.stringify(prefs));document.body.classList.toggle('reduced',prefs.reduced);resize()}
+function aimCamera(){
+ const a=camera.aspect,k=started?clamp((54-p.z)/29):0
+ const start=clamp(56+Math.max(0,1.46-a)*26,48,83)
+ const inside=clamp(68+Math.max(0,1.44-a)*35,68,104)
+ camera.fov=start*(1-k)+inside*k
+ camera.updateProjectionMatrix()
+ camera.position.set(p.x,1.65+p.y,p.z)
+ camera.rotation.set(p.pitch,-p.yaw,0,'YXZ')
+}
+let lastShadow='',count=0,slow=0,animateTo=0
+function frame(now){
+ requestAnimationFrame(frame)
+ const dt=clamp((now-last)*.001,.001,.093);last=now
+ if(!ready||panel.open||document.hidden)return
+ if(!prefs.reduced)t+=dt
+ if(started)step(dt)
+ const anim=world.tick(dt,t)
+ updateHUD()
+ const shade=world.indoor+'-'+Math.round(world.opening*8)
+ if(shade!==lastShadow){lastShadow=shade;renderer.shadowMap.needsUpdate=true;dirty=true}
+ if(now>animateTo&&!dirty&&!anim&&!world.ride&&(prefs.reduced||world.indoor&&id!=='seminar'||now<nextFrame))return
+ dirty=false;nextFrame=now+32
+ aimCamera()
+ renderer.render(scene,camera)
+ if(prefs.quality==='auto'&&count++<62&&dt>.047&&++slow===22){autoScale=.75;resize()}
+}
+async function init(){
+ const meter=loader.querySelector('progress')
+ try{
+  if(!T)throw Error('3D engine unavailable')
+  await $('crest').decode();window.crest=$('crest')
+  meter.value=1
+  scene=new T.Scene();camera=new T.PerspectiveCamera(53,1,.044,235)
+  renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
+  renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
+  resize();meter.value=2
+  await new Promise(r=>requestAnimationFrame(r))
+  world=makeCampus(scene,camera);p=world.pos;pathTo=makeRoutes(world)
+  resize();setStage(0);meter.value=3
+  aimCamera();world.tick(.01,0)
+  renderer.render(scene,camera);meter.value=4
+  ready=true;loader.hidden=true;requestAnimationFrame(frame)
+  $('scroll').innerHTML='<i data-icon="mouse"></i><span>Scroll or walk to begin</span>';icons()
+  if(location.hash)showPage(location.hash.slice(1))
+ }catch(e){console.warn(e);fallback()}
+}
+function fallback(){
+ ready=false;loader.hidden=false
+ $('loadlabel').innerHTML='3D is unavailable on this device. '+button('retry','Retry')
+ loader.querySelector('progress').hidden=true;showPage(Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'home')
+}
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()})
+window.addEventListener('resize',resize)
+function takeOver(){
+ if(!ready||world.ride)return
+ objectHint.hidden=true;start()
+ if(guided||angleMode||aim||pointWalk)stop()
+ dirty=true
+}
+function rayAt(x,y){
+ const ray=new T.Raycaster()
+ ray.setFromCamera(new T.Vector2(2*x/innerWidth-1,1-2*y/innerHeight),camera)
+ return ray
+}
+function tap(e){
+ if(!started)return startRoute(reception)
+ if(world.ride)return
+ const ray=rayAt(e.clientX,e.clientY),hit=world.pick(ray)
+ if(hit)return interact(hit)
+ if(world.stair!==null||world.insideLift()&&ray.ray.direction.z<0)return
+ if(!world.entry&&p.z<.5&&p.z>-7.6&&ray.ray.direction.z<-.01){
+  const v=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,0,1),8),new T.Vector3())
+  if(v&&v.distanceTo(camera.position)<17&&v.y>=p.y&&v.y<p.y+4.4){
+   if(Math.abs(v.x-4)<1.9)return startRoute({level:p.level,x:4,z:-10.03,title:'Lift'})
+   if(v.x< -1.64&&v.x> -7.14){
+    const l=p.level===4||p.level>0&&v.x> -4.25?p.level-1:p.level+1
+    return startRoute({level:l,x:0,z:-2.6,title:world.levels[l]},'stairs')
+   }
+   const r=world.floors[p.level].find(r=>Math.abs(r.x-v.x)<1.58)
+   if(r)return requestRoute({level:p.level,x:r.x,z:-11,title:r.title})
+  }
+ }
+ const pt=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-p.y),new T.Vector3())
+ if(pt&&Math.hypot(pt.x-p.x,pt.z-p.z)<18){takeOver();pointWalk={x:pt.x,z:pt.z}}
+}
+canvas.onpointerdown=e=>{
+ objectHint.hidden=true
+ if(!ready||drag)return
+ drag={x:e.clientX,y:e.clientY,a:p.yaw,b:p.pitch,id:e.pointerId}
+ canvas.setPointerCapture(e.pointerId)
+}
 canvas.onpointermove=e=>{
- if(!drag||motion)return
+ if(!drag&&ready&&!world.ride&&e.pointerType==='mouse'){
+  const hit=world.pick(rayAt(e.clientX,e.clientY))
+  canvas.style.cursor=hit?'pointer':'grab'
+  const text=hit&&({academics:'Academic floor',dining:'Walk to dining hall',hostel:'Walk to hostel',floor:'Select floor',tap:'Run water',bed:'Fold or spread blanket',ac:'Adjust AC',wardrobe:'Slide wardrobe',desk:'Reading lamp',primary:contextName[id],reception:'Reception desk'})[hit.action]
+  const over=$('objectHint')
+  if(!over)return
+  over.hidden=!text;over.textContent=text||'';over.style.left=Math.min(innerWidth-177,e.clientX+15)+'px';over.style.top=Math.max(8,e.clientY-40)+'px'
+ }
+ if(!drag||e.pointerId!==drag.id)return
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
- if(!free&&e.pointerType==='touch'&&Math.abs(dy)>Math.abs(dx))return
- yaw=drag.yaw-dx*.004;pitch=clamp(drag.pitch+dy*.003,-1.25,1.1);dirty=true
+ if(Math.abs(dx)+Math.abs(dy)<4)return
+ if(!started&&e.pointerType==='touch'&&Math.abs(dy)>Math.abs(dx))return
+ const coeff=e.pointerType==='touch'?.008:.0048
+ p.yaw=drag.a-dx*coeff;p.pitch=clamp(drag.b+dy*coeff,-1.42,1.42)
+ aim=null;angleMode=false;lookLock=performance.now()+1550;dirty=true
 }
 canvas.onpointerup=e=>{
- if(!drag)return
- const dy=e.clientY-drag.y,dx=e.clientX-drag.x
- drag=null
- if(e.pointerType==='touch'&&!free&&Math.abs(dy)>Math.max(48,Math.abs(dx)))step(dy<0?1:-1)
- else if(Math.hypot(dx,dy)<6)pick(e)
+ if(!drag||e.pointerId!==drag.id)return
+ const dy=e.clientY-drag.y,dx=e.clientX-drag.x;drag=null
+ if(!started&&e.pointerType==='touch'&&dy<-36)return startRoute(reception)
+ if(Math.hypot(dx,dy)<6)tap(e)
 }
-canvas.onlostpointercapture=()=>drag=null
-$('stick').onpointerdown=e=>{$('stick').setPointerCapture(e.pointerId);$('stick').onpointermove(e)}
-$('stick').onpointermove=e=>{
- if(!$('stick').hasPointerCapture(e.pointerId))return
- let b=$('stick').getBoundingClientRect();stick=[clamp((e.clientX-b.left-47)/32,-1,1),clamp((b.top+47-e.clientY)/32,-1,1)]
- $('stick').firstChild.style.transform='translate('+stick[0]*31+'px,'+stick[1]*-31+'px)'
+canvas.onlostpointercapture=e=>{if(e.pointerId===drag?.id)drag=null}
+const objectHint=document.createElement('div')
+objectHint.id='objectHint';objectHint.hidden=true;app.append(objectHint)
+canvas.onpointerleave=()=>objectHint.hidden=true
+const joystick=$('stick')
+joystick.onpointerdown=e=>{takeOver();joystick.setPointerCapture(e.pointerId);joystick.onpointermove(e)}
+joystick.onpointermove=e=>{
+ if(!joystick.hasPointerCapture(e.pointerId))return
+ const b=joystick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2
+ const dist=Math.max(29,Math.hypot(x,y))
+ stick=[x/dist,-y/dist]
+ joystick.lastElementChild.style.transform='translate('+stick[0]*28+'px,'+stick[1]*-28+'px)'
 }
-$('stick').onlostpointercapture=()=>{stick=[0,0];$('stick').firstChild.style.transform=''}
-app.onwheel=e=>{if(panel.open||e.ctrlKey||Math.abs(e.deltaY)<4)return
- if(performance.now()-wheelTime>550)step(Math.sign(e.deltaY))
- wheelTime=performance.now()
+joystick.onlostpointercapture=()=>{stick=[0,0];joystick.lastElementChild.style.transform=''}
+app.onwheel=e=>{
+ if(!ready||panel.open||e.ctrlKey||!e.deltaY)return
+ takeOver();wheel=clamp(wheel+e.deltaY*.019,-3,3)
 }
-const key=e=>({ArrowUp:'w',ArrowLeft:'a',ArrowDown:'s',ArrowRight:'d'})[e.key]||e.key.toLowerCase()
+const key=e=>({ArrowUp:'w',ArrowDown:'s',ArrowLeft:'left',ArrowRight:'right'})[e.key]||e.key.toLowerCase()
 window.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey||panel.open||!ready||e.repeat)return
+ if(!ready||panel.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
  const k=key(e)
  if((k==='enter'||k===' ')&&document.activeElement.tagName==='BUTTON')return
- if(free&&['w','a','s','d'].includes(k))keys[k]=true
- else if(['enter','w','d'].includes(k))step(1)
- else if(['s','a'].includes(k))step(-1)
- else if(k==='e')primary()
+ if(world.insideLift()&&/^[01234]$/.test(k)){selectFloor(+k);return}
+ if(['w','a','s','d','left','right','shift'].includes(k)){takeOver();keys[k]=true}
  else if(k==='m')map()
- else if(k===' ')dispatch('pause')
- else if(k==='escape'&&free)dispatch('free')
+ else if(k==='e'||k==='enter'){
+  const hit=world.pick(rayAt(innerWidth/2,innerHeight/2))
+  if(hit)interact(hit);else primary()
+ }else if(k==='escape')stop()
+ else if(k==='?')controls()
  else return
  e.preventDefault()
 })
 window.addEventListener('keyup',e=>delete keys[key(e)])
-window.addEventListener('blur',()=>keys={})
+window.addEventListener('blur',()=>{keys={};stick=[0,0]})
 document.addEventListener('visibilitychange',()=>{if(audio&&sound){if(document.hidden)audio.suspend();else audio.resume()}})
+document.body.classList.toggle('reduced',prefs.reduced)
 init()
 })()
+
+

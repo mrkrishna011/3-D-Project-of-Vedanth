@@ -1,0 +1,58 @@
+﻿<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A Day at Vedanth | Vedanth IIT &amp; NEET Academy, Hyderabad</title>
+<meta name="description" content="Walk through Vedanth’s virtual residential campus in Kongara Kalan, Hyderabad. Explore MPC with IIT-JEE and BiPC with NEET for Classes 11 and 12.">
+<meta property="og:title" content="A Day at Vedanth • IIT &amp; NEET Academy">
+<meta property="og:description" content="Visit the classrooms, library and residential spaces on a guided 3D tour.">
+<meta property="og:image" content="assets/campus-building.webp">
+<meta name="theme-color" content="#101e3d">
+<link rel="icon" href="assets/crest.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="info.css">
+<link rel="stylesheet" href="demos.css">
+</head>
+<body>
+<main id="app">
+ <canvas id="scene" aria-label="Interactive 3D campus. Scroll or use the arrow keys to move. Drag to look around."></canvas>
+ <div id="shade"></div>
+ <header class="bar">
+  <button data-action="gate" class="brand" aria-label="Vedanth home"><img id="crest" src="assets/crest.png" alt=""><span>VEDANTH<small>IIT &amp; NEET ACADEMY</small></span></button>
+  <nav aria-label="Main"><button data-action="gate" class="current">Home</button><button data-page="about">About</button><button data-page="programmes">Programmes</button><button data-page="life">Campus Life</button><button data-page="admissions">Admissions</button></nav>
+  <div class="actions"><button class="pill gold" data-page="apply">Apply Now <i data-icon="external"></i></button><button class="circle" data-action="menu" aria-label="Open menu"><i data-icon="menu"></i></button></div>
+ </header>
+ <section id="hero">
+  <div class="overline"><b></b>Virtual Campus Tour<b></b></div>
+  <h1>A Day at <em>Vedanth</em></h1>
+  <p>Walk in today. Discover your tomorrow.</p>
+  <div class="ctas"><button data-action="next" class="pill gold">Enter Campus <i data-icon="right"></i></button><button class="pill clear" data-page="programmes">Explore Programmes</button></div>
+ </section>
+ <div id="tourbar" hidden></div>
+ <section id="chapter" hidden aria-live="polite"></section>
+ <footer class="hud">
+  <button id="time" data-action="clock" title="Explore the daily timetable"></button>
+  <button id="scroll" data-action="next"><i data-icon="mouse"></i><span>Scroll to begin your journey</span></button>
+  <div class="tools"><button data-action="map" class="pill clear" aria-label="Campus Map"><i data-icon="map"></i><span>Campus Map</span></button>
+   <button data-action="sound" id="sound" class="circle" aria-label="Enable sound"><i data-icon="mute"></i></button>
+   <button data-action="settings" class="circle" aria-label="Tour settings and accessibility"><i data-icon="settings"></i></button>
+  </div>
+ </footer>
+ <div id="note">Conceptual 3D campus visualisation based on supplied references. Actual layout and appearance may vary.</div>
+ <div id="nearby" aria-live="polite"></div>
+ <div id="stick" hidden><div></div></div>
+ <div id="fade"></div>
+ <div id="loader">
+  <img src="assets/crest.png" alt="Vedanth IIT & NEET Academy">
+  <svg viewBox="0 0 320 110" width="300" fill="none" stroke="currentColor"><path d="M0 104H320M14 104V25H306V104M8 25V21H312V25H8M116 21V5H204V21M25 25V104H295V25M55 25V104H85V25H115V104H145V25H175V104H205V25H235V104H265V25M16 40H305V56H16V72H305V88H16"/></svg>
+  <div id="loadlabel">Preparing your campus experience…</div><progress value="0" max="4"></progress>
+  <button data-page="home">Browse the lightweight site</button>
+ </div>
+ <noscript>Enable JavaScript to visit the campus. Contact admissions at <a href="tel:+919951600512">+91 99516 00512</a>.</noscript>
+</main>
+<dialog id="panel" aria-labelledby="dialogTitle"><div class="dialogTop"><button id="back" aria-label="Back" hidden><i data-icon="left"></i></button><h2 id="dialogTitle"></h2><button data-action="close" aria-label="Close"><i data-icon="close"></i></button></div><div id="inside"></div></dialog>
+<script src="assets/crest.js"></script><script src="config.js"></script><script src="info.js"></script><script src="demos.js"></script>
+<script src="vendor/three.js"></script><script src="grounds.js"></script><script src="rooms.js"></script><script src="tour.js"></script>
+</body></html>
+

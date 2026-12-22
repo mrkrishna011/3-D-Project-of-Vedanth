@@ -1,0 +1,108 @@
+/* Content in both the accessible guide and the tour's information panels. */
+.vi-guide {
+  --vi-ink:#101e3d;
+  --vi-gold:#d5a62f;
+  --vi-line:#dddcd3;
+  --vi-tint:#f5f1e7;
+  color:var(--vi-ink);
+  background:#fafaf8;
+  text-align:left;
+  padding:clamp(20px,4vw,40px);
+  font:400 15px/1.63 Inter,Arial,sans-serif;
+  letter-spacing:normal;
+  overflow-wrap:anywhere;
+  container-type:inline-size;
+}
+.vi-guide *, .vi-guide *::before, .vi-guide *::after {box-sizing:border-box}
+.vi-guide h2 {font:600 clamp(28px,4.3vw,41px)/1.14 'Playfair Display',Georgia,serif;letter-spacing:-.025em;color:inherit;margin:7px 0 16px;text-wrap:balance}
+.vi-guide h3 {font:600 18px/1.34 Poppins,Inter,sans-serif;letter-spacing:-.02em;color:inherit;margin:0 0 7px}
+.vi-guide>h3 {margin-top:26px}
+.vi-guide p {margin:0 0 14px;color:#405069;font:inherit}
+.vi-guide p:last-child {margin-bottom:0}
+.vi-guide .vi-lead {font-size:16px;max-width:68ch;margin:0 0 23px}
+.vi-guide .vi-kicker {display:block;font:700 11px/1.5 Inter,sans-serif;color:#856019;letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.vi-guide a {color:var(--vi-ink);text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:#ad8120;text-underline-offset:4px;font-weight:600}
+.vi-guide a:hover {text-decoration-color:currentColor}
+.vi-guide :is(a,button,summary,input,textarea,select):focus-visible {outline:3px solid #4671b0;outline-offset:3px}
+.vi-guide button,.vi-guide input,.vi-guide select,.vi-guide textarea {font:inherit;letter-spacing:normal;position:static;height:auto;min-width:0;margin:0;transform:none;cursor:pointer;box-shadow:none;text-transform:none;color:inherit}
+.vi-guide .vi-btn,.vi-guide .vi-choose button {display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:44px;padding:11px 18px;background:transparent;border:1px solid #c8cdd4;border-radius:999px;font-size:14px;font-weight:600;line-height:1.35;white-space:normal;transition:background-color .16s,border-color .16s}
+.vi-guide .vi-btn:hover,.vi-guide .vi-choose button:hover {background:#efe8d5;border-color:#c6aa62}
+.vi-guide .vi-main,.vi-guide .vi-choose button[aria-pressed=true] {background:var(--vi-ink);border-color:var(--vi-ink);color:#fff}
+.vi-guide .vi-main:hover,.vi-guide .vi-choose button[aria-pressed=true]:hover {background:#263959;border-color:#263959}
+.vi-guide .vi-action {background:#f0ca68;border-color:#f0ca68;color:#101e3d}
+.vi-guide .vi-action:hover {background:#ffdd8a;border-color:#ffdd8a}
+.vi-guide .vi-btn:disabled {opacity:.55;cursor:default}
+.vi-guide :is(.vi-actions,.vi-choose) {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:20px 0}
+.vi-guide .vi-actions:last-child {margin-bottom:0}
+.vi-guide .vi-actions a {margin-right:12px}
+.vi-guide .vi-image {display:block;width:100%;height:auto;aspect-ratio:2.7;object-fit:cover;object-position:50% 44%;border-radius:14px;margin:0}
+.vi-guide .vi-hero,.vi-guide .vi-facility {display:grid;grid-template-columns:41% minmax(0,1fr);align-items:center;gap:24px}
+.vi-guide .vi-hero {border-radius:16px;overflow:hidden;background:var(--vi-ink);color:white;padding-right:22px}
+.vi-guide .vi-hero .vi-image {height:100%;border-radius:0;aspect-ratio:1.34}
+.vi-guide .vi-hero>div {padding:22px 0}
+.vi-guide .vi-hero h3 {font-size:22px}
+.vi-guide .vi-hero p,.vi-guide .vi-slide p {color:#e8ecf4}
+.vi-guide .vi-hero .vi-kicker,.vi-guide .vi-slide .vi-kicker {color:#f1ce79}
+.vi-guide .vi-facility {padding:22px 0;border-top:1px solid var(--vi-line)}
+.vi-guide .vi-facility .vi-image {aspect-ratio:1.52}
+.vi-guide .vi-facility .vi-actions {margin-top:12px}
+.vi-guide .vi-dir {display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin-top:24px}
+.vi-guide .vi-dir button {width:100%;justify-content:space-between;gap:16px;padding:16px 0;border-radius:0;border:none;border-bottom:1px solid var(--vi-line);text-align:left;font-size:16px}
+.vi-guide .vi-dir button span {color:#967125}
+.vi-guide .vi-dir button:hover,.vi-guide footer button:hover {color:#785511;background:transparent}
+.vi-guide .vi-list {margin:22px 0;border-top:1px solid var(--vi-line)}
+.vi-guide .vi-list>div {display:grid;grid-template-columns:auto 1fr;gap:19px;padding:18px 0;border-bottom:1px solid var(--vi-line)}
+.vi-guide .vi-list>div>span {font:italic 22px/1 Georgia,serif;color:#84651a}
+.vi-guide .vi-list h3 {font-size:16px;margin-bottom:5px}
+.vi-guide .vi-contacts {margin-top:24px;display:flex;flex-wrap:wrap;gap:18px 26px;border-top:1px solid var(--vi-line);padding-top:20px}
+.vi-guide blockquote {margin:24px 0;background:var(--vi-tint);border-left:3px solid var(--vi-gold);padding:22px 25px;font:italic 21px/1.5 Georgia,serif}
+.vi-guide cite {display:block;margin-top:14px;font:600 13px/1.55 Inter,sans-serif}
+.vi-guide .vi-compare {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.vi-guide .vi-compare>div {background:var(--vi-tint);border-radius:15px;padding:22px;display:flex;align-items:flex-start;flex-direction:column}
+.vi-guide .vi-compare>div+div {background:#ebeff4}
+.vi-guide .vi-compare button {margin-top:auto}
+.vi-guide .vi-compare h3 {font-size:21px;margin-bottom:12px}
+.vi-guide .vi-details {margin:16px 0 0;border-top:1px solid var(--vi-line)}
+.vi-guide details {border-bottom:1px solid var(--vi-line)}
+.vi-guide details>div {padding:0 16px 20px 0}
+.vi-guide summary {display:block;position:relative;cursor:pointer;list-style:none;padding:17px 32px 17px 0;font-weight:600;line-height:1.5}
+.vi-guide summary::-webkit-details-marker {display:none}
+.vi-guide summary::after {content:'+';position:absolute;right:7px;top:50%;transform:translateY(-50%);font:400 23px/1 Inter,sans-serif;color:#84651a}
+.vi-guide details[open] summary::after {content:'−'}
+.vi-guide .vi-schedule {display:grid;grid-template-columns:minmax(0,38%) 1fr;margin:10px 0 0;font-size:14px}
+.vi-guide .vi-schedule>* {margin:0;padding:11px 8px 11px 0;border-bottom:1px solid var(--vi-line)}
+.vi-guide dt {font-weight:600;font-variant-numeric:tabular-nums}
+.vi-guide .vi-sample {padding:18px 22px;border-radius:12px;background:var(--vi-tint)}
+.vi-guide .vi-sample label {display:flex;align-items:center;gap:14px}
+.vi-guide .vi-sample input {accent-color:var(--vi-ink);flex:1}
+.vi-guide output {display:block;padding:12px 0 0;font-weight:600}
+.vi-guide .vi-slide {background:var(--vi-ink);color:#fff;border-radius:16px;padding:clamp(24px,5vw,52px);margin:14px 0;min-height:340px;display:flex;flex-direction:column;justify-content:center;border-bottom:5px solid var(--vi-gold)}
+.vi-guide .vi-slide blockquote {background:none;border:none;margin:0;padding:0;font-size:19px}
+.vi-guide .vi-podium {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
+.vi-guide .vi-podium button {font-size:20px}
+.vi-guide .vi-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin:21px 0}
+.vi-guide .vi-wide {grid-column:1/-1}
+.vi-guide .vi-form label {font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.vi-guide .vi-form [hidden] {display:none}
+.vi-guide .vi-form :is(input,textarea,select),.vi-guide .vi-podium select {display:block;max-width:100%;width:100%;font-size:16px;font-weight:400;min-height:45px;background:#fff;border:1px solid #b9bec6;border-radius:9px;padding:9px 11px;line-height:1.4;cursor:auto;resize:vertical}
+.vi-guide .vi-form .vi-consent {flex-direction:row;align-items:flex-start;gap:10px;font-weight:400}
+.vi-guide .vi-consent input[type=checkbox] {width:19px;height:19px;min-height:0;flex:none;margin-top:3px;accent-color:var(--vi-ink);cursor:pointer}
+.vi-guide .vi-form [role=status]:not(:empty) {margin-top:13px;font-weight:600}
+.vi-guide footer {display:flex;gap:4px 14px;justify-content:space-between;flex-wrap:wrap;padding-top:12px;margin:26px 0 -8px;border-top:1px solid var(--vi-line)}
+.vi-guide footer button {border:none;padding:0;font-size:13px}
+@container (max-width:570px) {
+  .vi-guide .vi-compare,.vi-guide .vi-dir,.vi-guide .vi-form,.vi-guide .vi-hero,.vi-guide .vi-facility {grid-template-columns:minmax(0,1fr)}
+  .vi-guide .vi-hero {gap:0;padding:0}
+  .vi-guide .vi-hero>div {padding:20px}
+  .vi-guide .vi-image,.vi-guide .vi-hero .vi-image,.vi-guide .vi-facility .vi-image {aspect-ratio:1.75}
+  .vi-guide .vi-facility {gap:14px}
+  .vi-guide .vi-slide {min-height:0}
+  .vi-guide .vi-list>div {gap:12px}
+  .vi-guide .vi-podium {gap:5px}
+  .vi-guide .vi-podium button {padding:9px 11px}
+  .vi-guide .vi-podium select {font-size:14px}
+  .vi-guide .vi-schedule {font-size:13px}
+}
+@media (prefers-reduced-motion: reduce) {
+  .vi-guide button {transition:none!important}
+}
